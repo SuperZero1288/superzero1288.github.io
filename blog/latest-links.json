@@ -10,13 +10,6 @@
   ],
   "githubRepositories": [
     {
-      "name": "DroidHub",
-      "html_url": "https://github.com/SuperZero1288/DroidHub",
-      "description": null,
-      "pushed_at": "2026-11-28T17:40:33Z",
-      "language": "Kotlin"
-    },
-    {
       "name": "superzero1288.github.io",
       "html_url": "https://github.com/SuperZero1288/superzero1288.github.io",
       "description": null,
@@ -28,6 +21,13 @@
       "html_url": "https://github.com/SuperZero1288/Zeroichiba-Workshop",
       "description": null,
       "pushed_at": "2026-10-26T11:13:35Z",
+      "language": null
+    },
+    {
+      "name": "AllSamsungSound",
+      "html_url": "https://github.com/SuperZero1288/AllSamsungSound",
+      "description": "Includes Over The Horizon tones (excluding collaborations) and notification sounds (Whistle, Skyline, Spaceline, Brightline) featured in Galaxy smartphones released up to 2025.",
+      "pushed_at": "2026-09-14T14:31:53Z",
       "language": null
     }
   ]
