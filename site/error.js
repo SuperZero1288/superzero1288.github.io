@@ -10,7 +10,7 @@
 
   $('historyBack').addEventListener('click', () => {
     if (history.length > 1) history.back();
-    else location.href = '/v/';
+    else location.href = '/';
   });
 
   const SHAPES = ['cookie9', 'clover4', 'flower', 'burst', 'gem', 'pentagon', 'circle'];

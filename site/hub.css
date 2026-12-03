@@ -1,0 +1,168 @@
+/* ぜろくんでんせつ — いちばん上のページ（/）。VRChat向け（/v/）とガジェット向け（/g/）を選ぶハブ。
+   何もしていないとき（mix）は、2つのデザインを混ぜた見た目: 明るい灰色の面に、/v/ のポップな形と /g/ のグラファイトの板。
+   カードにカーソルを当てる（キーボードで選ぶ）と、そのページのテーマ（色・背景の世界・見出しの書体）に変わる（hub.js）。
+   カードの中身と大きさはテーマで変えないので、カーソルの下で部品が動くことはない。 */
+
+:root{
+--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+--g-font:'Inter','Noto Sans JP',system-ui,sans-serif;
+--v-font:'Zen Maru Gothic','Noto Sans JP',system-ui,sans-serif;
+--v-display:'Dela Gothic One','Zen Maru Gothic',sans-serif;
+/* /v/ の色（ピンクのテーマ） */
+--v-primary:oklch(.47 .19 5);
+--v-container:oklch(.9 .075 5);
+--v-ink:oklch(.23 .02 5);
+--v-ink-2:oklch(.38 .035 5);
+--v-pop:oklch(.83 .11 5);
+/* /g/ の色（グラファイトと、アイコンの髪の水色） */
+--g-surface:#131417;
+--g-ink:#ececef;
+--g-ink-2:#a0a4ad;
+--g-accent:#9cc6ee;
+--spring:linear(0,.012,.048 2.6%,.18 5.6%,.5 11%,.74 16%,.9 21%,.99 26%,1.03 31%,1.042 36%,1.036 42%,1.016 52%,1.002 64%,.997 78%,1);
+--ease:cubic-bezier(.2,0,0,1);
+/* 混ぜた見た目（何もしていないとき） */
+--bg:#f3f1f2;
+--ink:#1d1b1c;
+--ink-2:#58534f;
+--line:rgb(29 27 28 / .12);
+--focus:#1d1b1c;
+color-scheme:light
+}
+:root[data-hub="v"]{--bg:oklch(.97 .025 5);--ink:var(--v-ink);--ink-2:var(--v-ink-2);--line:oklch(.23 .02 5 / .14);--focus:var(--v-primary);color-scheme:light}
+:root[data-hub="g"]{--bg:#0b0c0e;--ink:var(--g-ink);--ink-2:var(--g-ink-2);--line:rgb(255 255 255 / .12);--focus:var(--g-accent);color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.7 var(--g-font);-webkit-font-smoothing:antialiased;transition:background-color .35s var(--ease),color .35s var(--ease)}
+img{display:block;max-width:100%}
+a{color:inherit}
+p,h1,ul{margin:0}
+ul{padding:0;list-style:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.hub-skip{position:fixed;left:16px;top:-80px;z-index:50;padding:10px 18px;background:var(--ink);color:var(--bg);border-radius:999px;font-weight:700;text-decoration:none}
+.hub-skip:focus{top:12px}
+
+/* ===== 背景の世界: 3枚を重ね、今のテーマの1枚だけを見せる ===== */
+.hub-world{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.hub-layer{position:absolute;inset:0;opacity:0;transition:opacity .4s var(--ease)}
+:root[data-hub="mix"] .hub-layer-mix,:root[data-hub="v"] .hub-layer-v,:root[data-hub="g"] .hub-layer-g{opacity:1}
+/* 混ぜた見た目: 左上に /v/ のポップな形、右下に /g/ のグラファイトの板と点の格子 */
+.hub-layer-mix{background:#f3f1f2}
+.hub-blob{position:absolute;aspect-ratio:1}
+.hub-blob-1{left:-12vmin;top:-14vmin;width:52vmin;background:oklch(.88 .08 5);clip-path:var(--shape-cookie9);rotate:-12deg}
+.hub-blob-2{left:30vmin;top:6vmin;width:13vmin;background:oklch(.89 .12 95);clip-path:var(--shape-flower);rotate:18deg}
+.hub-slab{position:absolute;right:-14vmin;bottom:-18vmin;width:64vmin;aspect-ratio:1;background:#131417;border-radius:56px;rotate:-8deg}
+.hub-layer-mix .hub-grid{position:absolute;right:-14vmin;bottom:-18vmin;width:64vmin;aspect-ratio:1;border-radius:56px;rotate:-8deg;background:radial-gradient(circle,rgb(255 255 255 / .16) 1px,transparent 1.6px) 0 0 / 18px 18px}
+/* /v/ の世界: ピンクの面に、色とりどりの M3E の形 */
+.hub-layer-v{background:radial-gradient(circle at 12% 18%,oklch(.9 .075 5 / .8),transparent 42%),radial-gradient(circle at 88% 86%,oklch(.9 .07 300 / .7),transparent 45%),oklch(.97 .025 5)}
+.hub-shape{position:absolute;aspect-ratio:1;clip-path:var(--shape)}
+.hub-shape-1{--shape:var(--shape-cookie9);right:-6vmin;top:6vh;width:40vmin;background:oklch(.89 .14 95)}
+.hub-shape-2{--shape:var(--shape-clover4);left:-5vmin;bottom:8vh;width:26vmin;background:oklch(.86 .12 165)}
+.hub-shape-3{--shape:var(--shape-flower);left:38vw;bottom:-8vmin;width:22vmin;background:oklch(.79 .11 255)}
+.hub-shape-4{--shape:var(--shape-gem);left:6vw;top:10vh;width:12vmin;background:oklch(.81 .1 300)}
+.hub-shape-5{--shape:var(--shape-burst);right:22vw;bottom:14vh;width:14vmin;background:oklch(.83 .12 55)}
+.hub-dots{position:absolute;inset:0;background:radial-gradient(circle,oklch(.23 .02 5 / .1) 1.2px,transparent 1.8px) 0 0 / 22px 22px}
+@media(prefers-reduced-motion:no-preference){
+.hub-shape{animation:hubSpin 40s linear infinite}
+.hub-shape:nth-child(even){animation-direction:reverse;animation-duration:32s}
+}
+@keyframes hubSpin{to{rotate:360deg}}
+/* /g/ の世界: ほぼ黒に、ヘッダー画像の光と細い格子 */
+.hub-layer-g{background:radial-gradient(60rem 36rem at 12% -8%,rgb(255 255 255 / .06),transparent 70%),#0b0c0e}
+.hub-layer-g img{position:absolute;inset:0 0 auto;width:100%;height:62vh;object-fit:cover;object-position:right center;opacity:.42;-webkit-mask:linear-gradient(#000 20%,transparent);mask:linear-gradient(#000 20%,transparent)}
+/* 見出しの文字が写真の明るいところに重ならないよう、左側を暗くする */
+.hub-layer-g::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgb(11 12 14 / .92) 0%,rgb(11 12 14 / .6) 45%,transparent 80%)}
+.hub-layer-g .hub-grid{position:absolute;inset:0;background:linear-gradient(rgb(255 255 255 / .035) 1px,transparent 1px) 0 0 / 100% 64px,linear-gradient(90deg,rgb(255 255 255 / .035) 1px,transparent 1px) 0 0 / 64px 100%}
+
+/* ===== 見出し: 3つの見た目を同じ場所に重ね、今のテーマのものだけを見せる（大きさは変わらない） ===== */
+.hub{display:grid;grid-template-rows:auto auto 1fr;gap:clamp(28px,5vh,48px);width:min(1080px,100% - 40px);min-height:100vh;min-height:100svh;margin:0 auto;padding:clamp(40px,9vh,104px) 0 28px}
+.hub-head{display:grid;justify-items:start;gap:14px}
+.hub-eyebrow,.hub-title,.hub-lead{display:grid}
+.hub-swap{grid-area:1 / 1;transition:opacity .3s var(--ease),translate .45s var(--ease)}
+.hub-swap:not(.is-mix){opacity:0;visibility:hidden;translate:0 .3em}
+:root[data-hub="v"] .hub-swap.is-mix,:root[data-hub="g"] .hub-swap.is-mix{opacity:0;visibility:hidden;translate:0 -.3em}
+:root[data-hub="v"] .hub-swap.is-v,:root[data-hub="g"] .hub-swap.is-g{opacity:1;visibility:visible;translate:0 0}
+.hub-eyebrow{color:var(--ink-2);font:500 12px/1.4 var(--mono);letter-spacing:.16em}
+.hub-title{font-size:clamp(2.6rem,8.4vw,5.6rem);font-weight:400;line-height:1.08;letter-spacing:-.01em}
+.hub-title .hub-swap{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .06em}
+.hub-title-v{font-family:var(--v-display)}
+.hub-title-g{font-family:var(--g-font);font-weight:700;letter-spacing:-.035em}
+.hub-title-g.is-solo{color:var(--g-ink)}
+.hub-title-pop{display:inline-block;padding:0 .16em .04em;background:var(--v-pop);color:#211a1e;border-radius:.28em;font-family:var(--v-display);rotate:-3deg}
+.hub-lead{max-width:34em;color:var(--ink-2);font-size:clamp(1rem,1.8vw,1.12rem);font-weight:500}
+.hub-lead .is-v{font-family:var(--v-font);font-weight:700}
+.hub-lead,.hub-card-sub{word-break:auto-phrase;overflow-wrap:anywhere}
+
+/* ===== カード: アプリ配布ページの行のように、アイコン・名前・ひとこと・タグ・「ひらく」 ===== */
+.hub-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.hub-choices li{display:grid}
+.hub-card{position:relative;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:14px;overflow:hidden;padding:0 26px 26px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .5s var(--spring),box-shadow .35s var(--ease),filter .35s var(--ease),opacity .35s var(--ease),border-radius .5s var(--spring)}
+.hub-card:active{transform:scale(.985)}
+/* VRChat向け: ピンクの面・丸い角・ポップな形 */
+.hub-card-v{background:var(--v-container);color:var(--v-ink);border-radius:36px;font-family:var(--v-font)}
+.hub-card-band{position:relative;height:104px;margin:0 -26px;overflow:hidden;background:oklch(.84 .1 5)}
+.hub-card-band i{position:absolute;aspect-ratio:1;clip-path:var(--shape)}
+.hub-card-band i:nth-child(1){--shape:var(--shape-cookie9);left:-14px;top:-30px;width:110px;background:oklch(.89 .14 95)}
+.hub-card-band i:nth-child(2){--shape:var(--shape-flower);left:38%;top:24px;width:64px;background:oklch(.86 .12 165)}
+.hub-card-band i:nth-child(3){--shape:var(--shape-clover4);right:16%;top:-22px;width:86px;background:oklch(.79 .11 255)}
+.hub-card-band i:nth-child(4){--shape:var(--shape-gem);right:-12px;top:40px;width:70px;background:oklch(.81 .1 300)}
+/* ガジェット向け: グラファイトの面・細い線・ヘッダー画像 */
+.hub-card-g{background:var(--g-surface);color:var(--g-ink);border:1px solid rgb(255 255 255 / .1);border-radius:24px;font-family:var(--g-font)}
+.hub-card-banner{display:block;height:104px;margin:0 -26px;overflow:hidden;background:#08090a}
+.hub-card-banner img{width:100%;height:100%;object-fit:cover}
+.hub-card-top{display:flex;align-items:flex-start;gap:16px}
+.hub-card-icon{flex:0 0 auto;width:88px;aspect-ratio:1;margin-top:-44px;overflow:hidden}
+.hub-card-icon img{width:100%;height:100%;object-fit:cover}
+.hub-card-v .hub-card-icon{clip-path:var(--shape-cookie9);background:var(--v-container);padding:5px}
+.hub-card-v .hub-card-icon img{clip-path:var(--shape-cookie9)}
+.hub-card-g .hub-card-icon{border:4px solid var(--g-surface);border-radius:50%;box-shadow:0 0 0 1px rgb(255 255 255 / .16)}
+.hub-card-copy{display:grid;min-width:0;padding-top:8px}
+.hub-card-kind{font:500 11px/1.4 var(--mono);letter-spacing:.16em}
+.hub-card-v .hub-card-kind{color:var(--v-primary)}
+.hub-card-g .hub-card-kind{color:var(--g-accent)}
+.hub-card-name{font-size:clamp(1.5rem,2.6vw,1.9rem);line-height:1.25}
+.hub-card-v .hub-card-name{font-family:var(--v-display);font-weight:400}
+.hub-card-g .hub-card-name{font-weight:700;letter-spacing:-.02em}
+.hub-card-handle{font:500 13px/1.5 var(--mono)}
+.hub-card-v .hub-card-handle,.hub-card-v .hub-card-sub{color:var(--v-ink-2)}
+.hub-card-g .hub-card-handle,.hub-card-g .hub-card-sub{color:var(--g-ink-2)}
+.hub-card-sub{font-weight:700;line-height:1.65}
+.hub-card-g .hub-card-sub{font-weight:500}
+.hub-card-tags{display:flex;flex-wrap:wrap;gap:8px}
+.hub-card-tags span{padding:3px 12px;font-size:13px;font-weight:700;border-radius:999px}
+.hub-card-v .hub-card-tags span{background:oklch(.97 .025 5);color:var(--v-ink)}
+.hub-card-g .hub-card-tags span{border:1px solid rgb(255 255 255 / .16);color:var(--g-ink-2);font-weight:500}
+.hub-card-go{display:inline-flex;justify-self:start;align-items:center;gap:6px;height:46px;padding:0 20px 0 22px;font-weight:700;transition:gap .35s var(--spring),border-radius .45s var(--spring)}
+.hub-card-go svg{width:20px;height:20px;fill:currentColor}
+.hub-card-v .hub-card-go{background:var(--v-primary);color:#fff;border-radius:23px;font-weight:900}
+.hub-card-g .hub-card-go{background:var(--g-ink);color:#0b0c0e;border-radius:999px;font-weight:600}
+/* カーソルを当てたカードは少し浮き、もう一方は少し引っこむ */
+:root[data-hub="v"] .hub-card-v,:root[data-hub="g"] .hub-card-g{transform:translateY(-4px)}
+:root[data-hub="v"] .hub-card-v{box-shadow:0 22px 40px -24px oklch(.47 .19 5 / .55)}
+:root[data-hub="g"] .hub-card-g{box-shadow:0 0 0 1px rgb(156 198 238 / .35),0 24px 48px -24px rgb(0 0 0 / .9)}
+:root[data-hub="v"] .hub-card-v .hub-card-go,:root[data-hub="g"] .hub-card-g .hub-card-go{gap:12px}
+:root[data-hub="v"] .hub-card-v .hub-card-go{border-radius:14px}
+:root[data-hub="v"] .hub-card-g,:root[data-hub="g"] .hub-card-v{transform:scale(.975);filter:saturate(.55)}
+:root[data-hub="g"] .hub-card-v{box-shadow:0 0 0 1px rgb(255 255 255 / .1)}
+
+/* ===== いちばん下 ===== */
+.hub-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-top:12px;color:var(--ink-2);font-size:14px}
+.hub-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+/* 背景の板の上に重なっても読めるよう、文字の後ろに面を敷く */
+.hub-foot nav,.hub-foot p{padding:4px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:999px}
+.hub-foot a{text-decoration:none}
+.hub-foot a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+/* ===== テーマの切り替え: 新しいテーマがカーソルの場所から円で広がる（hub.js が View Transitions で動かす） ===== */
+html.hub-morph::view-transition-old(root),html.hub-morph::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+@media(max-width:760px){
+.hub-choices{grid-template-columns:minmax(0,1fr)}
+.hub{width:calc(100% - 28px);padding-top:40px}
+.hub-card{padding:0 20px 22px}
+.hub-card-band,.hub-card-banner{margin:0 -20px;height:88px}
+.hub-card-icon{width:76px}
+.hub-slab,.hub-layer-mix .hub-grid{width:80vmin;right:-30vmin;bottom:-30vmin}
+}
