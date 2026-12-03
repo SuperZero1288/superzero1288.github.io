@@ -3,7 +3,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+// このファイルは scripts/ にあるので、サイトのいちばん上はひとつ上のフォルダ
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const noteProfileUrl = (process.env.NOTE_PROFILE_URL || 'https://note.com/zerrrrro_1288').replace(/\/$/, '');
 const rssUrl = `${noteProfileUrl}/rss`;
 const youtubeChannelUrl = 'https://www.youtube.com/@ZErrrrrO_VRC';
@@ -381,7 +382,7 @@ function articleDocument(article, bodyHtml, coverPath) {
 <ul class="article-meta" aria-label="記事の情報"><li>ぜろ</li><li><time datetime="${escapeAttribute(isoDate(article.publishedAt))}">${publishedLabel}</time></li><li>noteから自動同期</li></ul>
 <div class="page-actions">
 <a class="btn btn-filled" href="${source}" target="_blank" rel="noopener">noteで見る <span aria-hidden="true">↗</span></a>
-<a class="btn btn-tonal" href="/#content">ポートフォリオへ戻る</a>
+<a class="btn btn-tonal" href="/v/#content" data-home="content">ポートフォリオへ戻る</a>
 </div>
 </div>
 ${coverMarkup}
@@ -393,7 +394,7 @@ ${BODY_START}${bodyHtml}${BODY_END}
 <footer class="article-end"><a class="text-link" href="${source}" target="_blank" rel="noopener">元の記事をnoteで読む ↗</a><a class="btn btn-tonal" href="/blog/">記事一覧へ</a></footer>
 </div>
 </article>
-<footer class="page-footer"><span>ZERO / NOTE</span><a href="/">ぜろくんでんせつ</a></footer>
+<footer class="page-footer"><span>ZERO / NOTE</span><a href="/v/" data-home>ぜろくんでんせつ</a></footer>
 </main>
 </body>
 </html>
@@ -473,6 +474,15 @@ function homeArticleMarkup(article) {
 </a>`;
 }
 
+// ガジェット向けのトップページのnote欄（/g/index.html）
+function gadgetHomeArticleMarkup(article) {
+  const localUrl = article.generated ? `/blog/${article.id}.html` : article.sourceUrl;
+  const thumbnail = article.coverPath ? `/blog/${article.coverPath}` : article.thumbnail;
+  const image = thumbnail ? `<span class="g-note-media"><img src="${escapeAttribute(thumbnail)}" alt="" loading="lazy"></span>` : '<span class="g-note-media"></span>';
+  const target = article.generated ? '' : ' target="_blank" rel="noopener"';
+  return `<a class="g-note" href="${escapeAttribute(localUrl)}"${target}>${image}<span class="g-note-copy"><time datetime="${escapeAttribute(article.publishedAt)}">${formatDate(article.publishedAt)}</time><strong>${escapeHtml(article.title)}</strong><small>${article.generated ? 'サイト内で読む →' : 'noteで読む ↗'}</small></span></a>`;
+}
+
 // 前のデザインのトップページのnote欄（/legacy/index.html）
 function legacyHomeArticleMarkup(article) {
   const localUrl = article.generated ? `/legacy/blog/${article.id}.html` : article.sourceUrl;
@@ -518,7 +528,8 @@ async function replaceBetweenMarkers(relativePath, startMarker, endMarker, conte
 
 async function updateHomePage(articles) {
   const latest = articles.slice(0, maxHomeArticles);
-  await replaceBetweenMarkers('index.html', '<!-- NOTE_LIST_START -->', '<!-- NOTE_LIST_END -->', latest.map(homeArticleMarkup).join('\n'));
+  await replaceBetweenMarkers(path.join('v', 'index.html'), '<!-- NOTE_LIST_START -->', '<!-- NOTE_LIST_END -->', latest.map(homeArticleMarkup).join('\n'));
+  await replaceBetweenMarkers(path.join('g', 'index.html'), '<!-- NOTE_LIST_START -->', '<!-- NOTE_LIST_END -->', latest.map(gadgetHomeArticleMarkup).join('\n'));
   await replaceBetweenMarkers(path.join('legacy', 'index.html'), '<!-- NOTE_ARTICLES_START -->', '<!-- NOTE_ARTICLES_END -->', latest.map(legacyHomeArticleMarkup).join('\n'));
   await replaceBetweenMarkers(path.join('blog', 'index.html'), '<!-- ARTICLE_LIST_START -->', '<!-- ARTICLE_LIST_END -->', articles.map(articleListMarkup).join('\n'));
 }
@@ -627,7 +638,7 @@ async function main() {
 }
 
 // 保存済みの本文から、記事ページとトップページのnote欄だけを作り直します（通信しません）。
-// デザインを変えたときに使います: node sync-note.mjs --rebuild
+// デザインを変えたときに使います: node scripts/sync-note.mjs --rebuild
 async function readSavedBody(articleId) {
   for (const relativePath of [path.join('blog', `${articleId}.html`), path.join('legacy', 'blog', `${articleId}.html`)]) {
     let html;

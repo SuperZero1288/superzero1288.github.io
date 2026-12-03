@@ -440,6 +440,13 @@
     playback.update();
   });
 
+  /* ---------- アプリのページ: 戻る先のトップページ（ガジェット向けのページから来たときは /g/。一覧は common.js が書きかえる） ---------- */
+  if (!window.zeroSite) {
+    let home = '/v/';
+    try { if (sessionStorage.getItem('zero-home') === 'g') home = '/g/'; } catch {}
+    document.querySelectorAll('a[data-home]').forEach((link) => { link.href = home + (link.dataset.home ? `#${link.dataset.home}` : ''); });
+  }
+
   /* ---------- アプリのページ: 上のバー（下へスクロールしたら、面の色を付ける） ---------- */
   const appBar = document.getElementById('flAppBar');
   const title = document.getElementById('flTitle');

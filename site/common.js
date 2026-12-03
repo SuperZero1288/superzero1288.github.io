@@ -10,6 +10,16 @@
   const prefersDark = matchMedia('(prefers-color-scheme: dark)');
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  /* ---------- 戻る先のトップページ ----------
+     トップページは VRChat向け（/v/）とガジェット向け（/g/）の2つ。下のページの「戻る」は、来たほうのページへ戻す
+     （HTML には /v/ を書いておき、ガジェット向けのページから来たときだけ /g/ に書きかえる） */
+  const HOME_KEY = 'zero-home';
+  if (/^\/v\//.test(location.pathname)) { try { sessionStorage.setItem(HOME_KEY, 'v'); } catch {} }
+  const homePath = () => { try { return sessionStorage.getItem(HOME_KEY) === 'g' ? '/g/' : '/v/'; } catch { return '/v/'; } };
+  const pointHomeLinks = () => document.querySelectorAll('a[data-home]').forEach((link) => {
+    link.href = homePath() + (link.dataset.home ? `#${link.dataset.home}` : '');
+  });
+
   /* ---------- 下のページ用に、ツールバー・背景・スナックバーを用意する ---------- */
   const ICON_HOME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>';
   const ICON_PALETTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01a1.5 1.5 0 0 1 1.13-2.49H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8Zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>';
@@ -27,7 +37,7 @@
   }
   if (!$('toolbar')) {
     insertAfterSkipLink(`<header class="toolbar" id="toolbar" aria-label="ツールバー">
-<div class="toolbar-group"><a class="icon-btn" href="/" aria-label="トップページへ戻る" title="トップページ">${ICON_HOME}</a></div>
+<div class="toolbar-group"><a class="icon-btn" href="/v/" data-home aria-label="トップページへ戻る" title="トップページ">${ICON_HOME}</a></div>
 <div class="clock-wrap" id="clockWrap">
 <button class="clock" id="clock" type="button" aria-describedby="clockHint">--:--</button>
 <span class="visually-hidden" id="clockHint">押すと12時間表示と24時間表示を切り替えます。下矢印キーでカレンダーを開きます。</span>
@@ -44,6 +54,7 @@
 </header>`);
   }
   if (!$('snackbar')) document.body.insertAdjacentHTML('beforeend', '<div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>');
+  pointHomeLinks();
 
   /* ---------- スナックバー ---------- */
   const snackbar = $('snackbar');
@@ -431,5 +442,6 @@
     loadJson,
     noteCard,
     readLines,
+    homePath,
   };
 })();

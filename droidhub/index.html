@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,100..1000,0..100&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/site/shapes.css?v=20261106-2">
-<link rel="stylesheet" href="/apps/flauncher.css?v=20261127-6">
-<link rel="stylesheet" href="/apps/droidhub.css?v=20261127-6">
+<link rel="stylesheet" href="/apps/flauncher.css?v=20261203-1">
+<link rel="stylesheet" href="/apps/droidhub.css?v=20261203-1">
 <script>
 // 一覧から移ってきたとき: 押した場所から、このページが円で広がる（一覧で世界に入っていたときは、そのままつなぐ）
 addEventListener('pagereveal', (event) => {
@@ -35,7 +35,7 @@ addEventListener('pagereveal', (event) => {
 });
 </script>
 <link rel="expect" href="#main" blocking="render">
-<script src="/apps/apps.js?v=20261127-6" defer></script>
+<script src="/apps/apps.js?v=20261203-1" defer></script>
 </head>
 <body class="fl-page dh-page">
 <a class="fl-skip md-label-large" href="#main">本文へ移動</a>
@@ -43,7 +43,7 @@ addEventListener('pagereveal', (event) => {
 <a class="fl-brand" href="/droidhub/"><span class="dh-app-icon is-small" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></span><span class="md-title-medium">DroidHub</span></a>
 <nav class="fl-appbar-nav" aria-label="ほかのページ">
 <a class="md-button md-button-text" href="/apps/">配布アプリ</a>
-<a class="md-icon-button" href="/" aria-label="ぜろくんでんせつのトップページへ" title="ぜろくんでんせつ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a>
+<a class="md-icon-button" href="/v/" data-home aria-label="ぜろくんでんせつのトップページへ" title="ぜろくんでんせつ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a>
 </nav>
 </header>
 
@@ -84,6 +84,6 @@ addEventListener('pagereveal', (event) => {
 </section>
 </main>
 
-<footer class="fl-footer md-body-medium"><span>DroidHub</span><nav aria-label="サイト"><a href="/apps/">配布アプリ</a><a href="/">ぜろくんでんせつ</a></nav></footer>
+<footer class="fl-footer md-body-medium"><span>DroidHub</span><nav aria-label="サイト"><a href="/apps/">配布アプリ</a><a href="/v/" data-home>ぜろくんでんせつ</a></nav></footer>
 </body>
 </html>

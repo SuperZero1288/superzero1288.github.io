@@ -1,6 +1,6 @@
 // デスクトップアプリ風UI（ウィンドウ、タスクバー、6つのアプリ）
 // 前のデザイン（/legacy/site-desktop.js）の機能を、今のデザイン用に作り直したものです。
-// 仮想ファイルシステム（/zero-filesystem.js）と保存データは、前のデザインと共有します。
+// 仮想ファイルシステム（/site/zero-filesystem.js）と保存データは、前のデザインと共有します。
 (() => {
   'use strict';
   const site = window.zeroSite;

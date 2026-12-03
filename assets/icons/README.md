@@ -1,3 +1,4 @@
-# Link directory icons
+# サービスのアイコン
 
-Service icons used by links.html.
+リンク集（`links.html`・`legacy/links.html`）と、ガジェット向けのトップページ（`/g/`）のリンクで使うアイコンです。
+以前はリポジトリのいちばん上にありましたが、ここにまとめました。

@@ -121,10 +121,10 @@ test('legacy reduced motion only downloads the first hero photo', async ({page})
 
 test('the homepage can be shared and crawled', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /ポートフォリオ/);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://superzero1288.github.io/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://superzero1288.github.io/v/');
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   const shareImage = await page.locator('meta[property="og:image"]').getAttribute('content');
   expect(shareImage).toBe('https://superzero1288.github.io/assets/og-image.jpg');
@@ -630,7 +630,7 @@ test('legacy search and calendar remain visible and usable while a modeless app 
 test('the legacy second coming-next card opens the current design', async ({page}) => {
   await mockNetwork(page);
   await ready(page, '/legacy/');
-  const card = page.locator('.future-action[href="/"]');
+  const card = page.locator('.future-action[href="/v/"]');
   await expect(card).toHaveCount(1);
   await expect(card).toContainText('02');
   await expect(card).toHaveAccessibleName(/新デザイン/);
@@ -640,7 +640,7 @@ for (const width of [320, 390, 1440]) {
   test(`the homepage is accessible without horizontal scroll at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900});
     await mockNetwork(page);
-    await ready(page, '/');
+    await ready(page, '/v/');
     await expect(page.locator('h1')).toHaveAccessibleName('ぜろくんでんせつ');
     await expect(page.locator('#noteList .note-card').first()).toHaveAttribute('href', /^\/blog\/n[0-9a-f]+\.html$/);
     await expect(page.locator('#repoList a').first()).toHaveAttribute('href', /^https:\/\/github\.com\//);
@@ -656,7 +656,7 @@ for (const width of [320, 390, 1440]) {
 
 test('the homepage keeps the familiar controls: side sheets, clock, profile and update tabs', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   const leftTab = page.locator('#leftTab');
   await leftTab.focus();
   await page.keyboard.press('Enter');
@@ -706,14 +706,14 @@ test('the homepage keeps the familiar controls: side sheets, clock, profile and 
 test('the site remembers dark mode and the theme colour', async ({page}) => {
   await page.emulateMedia({colorScheme: 'light'});
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.locator('#themeButton').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.locator('#hueButton').click();
   // The colour switches inside an animated view transition, so wait for it to land.
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim())).not.toBe('5');
   const hue = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim());
-  await ready(page, '/');
+  await ready(page, '/v/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim())).toBe(hue);
   await page.evaluate(() => document.querySelectorAll('.reveal').forEach((item) => item.classList.add('is-visible')));
@@ -724,7 +724,7 @@ test('the site remembers dark mode and the theme colour', async ({page}) => {
 test('the homepage stops its motion when reduced motion is requested', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   const state = await page.evaluate(() => ({
     shapes: [...document.querySelectorAll('.stage-shape, .stage-dots, .marquee-track, .hero-avatar, .footer-shape, .scroll-arrow')].map((element) => getComputedStyle(element).animationName),
     hidden: [...document.querySelectorAll('.reveal')].filter((element) => getComputedStyle(element).opacity !== '1').length
@@ -736,7 +736,7 @@ test('the homepage stops its motion when reduced motion is requested', async ({p
 
 test('the terminal only takes half-width letters, numbers and symbols, even with Japanese input on', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.evaluate(() => localStorage.setItem('zero-terminal-history', JSON.stringify(['ｌｓ　ーａ'])));
   await page.locator('#leftTab').click();
   await page.locator('[data-launch-app="terminal"]').click();
@@ -797,7 +797,7 @@ test('the terminal only takes half-width letters, numbers and symbols, even with
 
 test('the terminal opens the note sync on GitHub so the articles can be updated by hand', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.evaluate(() => { window.__opened = []; window.open = (url) => { window.__opened.push(String(url)); return null; }; });
   await page.locator('#leftTab').click();
   await page.locator('[data-launch-app="terminal"]').click();
@@ -815,7 +815,7 @@ test('the terminal opens the note sync on GitHub so the articles can be updated 
 
 test('homepage desktop apps open from the side sheet and can be driven with the keyboard', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.locator('#leftTab').click();
   await page.locator('[data-launch-app="terminal"]').click();
   const terminal = page.locator('.app-window[data-app="terminal"]');
@@ -868,7 +868,7 @@ test('homepage desktop apps open from the side sheet and can be driven with the 
 
 test('homepage apps share saved data with the legacy site and explore the virtual files', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.locator('#leftTab').click();
   await page.locator('[data-launch-app="notepad"]').click();
   const notepad = page.locator('.app-window[data-app="notepad"]');
@@ -890,7 +890,7 @@ for (const viewport of [{width: 320, height: 640}, {width: 375, height: 667}, {w
   test(`homepage phone hero shows the name and photo without scrolling at ${viewport.width}x${viewport.height}`, async ({page}) => {
     await page.setViewportSize(viewport);
     await mockNetwork(page);
-    await ready(page, '/');
+    await ready(page, '/v/');
     const layout = await page.evaluate(() => ({
       title: document.querySelector('.hero-title').getBoundingClientRect().bottom,
       photo: document.querySelector('.photo-frame').getBoundingClientRect().bottom,
@@ -918,7 +918,7 @@ const LEGEND_RARE = ['縺ｧ繧薙○縺､', 'e4bc9de8aaac'];
 
 test('clicking でんせつ swaps it for another of the seven words, with the garbled ones rarer', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   const legend = page.locator('#heroLegend');
   await expect(legend).toHaveText('でんせつ');
   const seen = await legend.evaluate((element) => {
@@ -943,7 +943,7 @@ for (const width of [320, 1440]) {
   test(`the longest でんせつ variants stay on one line inside the hero at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: width === 320 ? 640 : 900});
     await mockNetwork(page);
-    await ready(page, '/');
+    await ready(page, '/v/');
     const legend = page.locator('#heroLegend');
     const height = await legend.evaluate((element) => element.offsetHeight);
     // 0.999 picks the hex string from でんせつ, then 0.99 picks the garbled text from the hex string.
@@ -1003,16 +1003,16 @@ for (const url of ['/legacy/', '/legacy/links.html', '/legacy/vrchat-assets/', '
       .map((link) => new URL(link.href))
       .filter((target) => target.origin === location.origin && target.pathname !== location.pathname)
       .map((target) => target.pathname));
-    // "/" is the legacy home's link to the current design; /blog-list/ was already a placeholder in the legacy site.
-    expect(internal.filter((pathname) => !pathname.startsWith('/legacy/') && !['/', '/blog-list/'].includes(pathname))).toEqual([]);
+    // "/v/" is the legacy home's link to the current design; /blog-list/ was already a placeholder in the legacy site.
+    expect(internal.filter((pathname) => !pathname.startsWith('/legacy/') && !['/v/', '/blog-list/'].includes(pathname))).toEqual([]);
     expect(missing).toEqual([]);
   });
 }
 
-test('the old /next/ address forwards to the homepage', async ({page}) => {
+test('the old /next/ address forwards to the VRChat homepage', async ({page}) => {
   await mockNetwork(page);
   await page.goto('/next/');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/v\/$/);
   await expect(page.locator('#heroLegend')).toBeVisible();
 });
 
@@ -1022,7 +1022,7 @@ for (const width of [320, 390, 1440]) {
     await page.setViewportSize({width, height: 900});
     await mockNetwork(page);
     await ready(page, '/links.html');
-    await expect(page.locator('#toolbar a[href="/"]')).toHaveAccessibleName('トップページへ戻る');
+    await expect(page.locator('#toolbar a[href="/v/"]')).toHaveAccessibleName('トップページへ戻る');
     await expect(page.locator('#latestNoteFeed .note-card').first()).toHaveAttribute('href', /^\/blog\/n[0-9a-f]+\.html$/);
     await expect(page.locator('#latestGithubFeed a')).toHaveCount(3);
     await expect(page.locator('#latestYoutubeFeed .video-card').first()).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\//);
@@ -1083,7 +1083,7 @@ test('dark mode and the theme colour carry over to every page', async ({page}) =
   await page.locator('#hueButton').click();
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim())).not.toBe('5');
   const hue = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim());
-  for (const url of ['/', '/vrchat-assets/', '/blog/n8d41d4a76214.html', '/404.html']) {
+  for (const url of ['/v/', '/vrchat-assets/', '/blog/n8d41d4a76214.html', '/404.html']) {
     await ready(page, url);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim())).toBe(hue);
@@ -1093,7 +1093,7 @@ test('dark mode and the theme colour carry over to every page', async ({page}) =
 test('the homepage passes the accessibility audit with the mint theme colour in light mode', async ({page}) => {
   await mockNetwork(page);
   await page.addInitScript(() => localStorage.setItem('zero-next-appearance', JSON.stringify({mode: 'light', hue: 165})));
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.evaluate(() => document.querySelectorAll('.reveal').forEach((item) => item.classList.add('is-visible')));
   await page.locator('#content').scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
@@ -1109,7 +1109,7 @@ test('the hero message comes from content/hero-messages.txt and changes on every
   await mockNetwork(page);
   const seen = [];
   for (let i = 0; i < 4; i += 1) {
-    await ready(page, '/');
+    await ready(page, '/v/');
     const text = await page.locator('.hero-message').textContent();
     expect(messages).toContain(text);
     await expect(page.locator('.footer-text')).toHaveText(text);
@@ -1122,7 +1122,7 @@ test('the hero message comes from content/hero-messages.txt and changes on every
 test('the profile lists are read from the content text files', async ({page}) => {
   await mockNetwork(page);
   await page.route('**/content/profile-phones.txt', (route) => route.fulfill({status: 200, contentType: 'text/plain; charset=utf-8', body: 'MAIN: テスト端末\n\nWATCH：Galaxy Watch\n'}));
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.locator('#profileButton').click();
   const pc = contentLines('profile-pc.txt').map((line) => line.split(/\s*[:：]\s*/));
   await expect(page.locator('[data-spec-source$="profile-pc.txt"] dt')).toHaveText(pc.map(([label]) => label));
@@ -1136,7 +1136,7 @@ test('the profile lists are read from the content text files', async ({page}) =>
 test('tapping the photo at a steady beat shows the BPM, and it goes back after a pause', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   const counter = page.locator('#photoCounter');
   // Uneven taps do not count as a beat.
   await page.locator('#photoFrame').evaluate(async (element) => {
@@ -1180,7 +1180,7 @@ async function hoverSample(page, locator) {
 }
 
 for (const {url, selectors} of [
-  {url: '/', selectors: ['#noteList .note-card', '.slot-live', '.footer-links a', '.hero-actions .btn-filled', '#rightTab']},
+  {url: '/v/', selectors: ['#noteList .note-card', '.slot-live', '.footer-links a', '.hero-actions .btn-filled', '#rightTab']},
   {url: '/links.html', selectors: ['.link-row', '#latestNoteFeed .note-card', '#latestGithubFeed a']},
   {url: '/vrchat-assets/', selectors: ['.catalog-category-card', '.catalog-item-card', '#catalogRefresh']},
   {url: `/vrchat-assets/?asset=${encodeURIComponent(assetPath)}`, selectors: ['.catalog-download-link', '.catalog-primary-link']},
@@ -1219,7 +1219,7 @@ test('changing the theme colour plays the shape reveal, except with reduced moti
 test('on phones the homepage scrolls freely without snapping back to the top', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none');
   await page.evaluate(() => scrollTo(0, 140));
   await page.waitForTimeout(600);
@@ -1255,7 +1255,7 @@ for (const width of [1440, 820]) {
 
 test('on PC a small wheel turn snaps from the hero to the band, and back', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('y mandatory');
   const bandTop = await page.locator('#content').evaluate((element) => element.getBoundingClientRect().top + scrollY);
   await page.mouse.move(700, 450);
@@ -1269,7 +1269,7 @@ test('on PC a small wheel turn snaps from the hero to the band, and back', async
 test('the background stays the full screen height so it does not move with the address bar', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   const stage = await page.locator('.stage').evaluate((element) => {
     const style = getComputedStyle(element);
     return {position: style.position, top: style.top, height: element.getBoundingClientRect().height};
@@ -1291,7 +1291,7 @@ test('the AetherOS page shows the AetherOS logo as its tab icon', async ({page})
 });
 
 /* ===== ツールバーの検索（新しいタブ） ===== */
-for (const url of ['/', '/links.html', '/blog/n8d41d4a76214.html']) {
+for (const url of ['/v/', '/links.html', '/blog/n8d41d4a76214.html']) {
   test(`the toolbar search opens a new-tab search on ${url}, shared with the legacy site`, async ({page}) => {
     await mockNetwork(page);
     await page.addInitScript(() => {
@@ -1338,7 +1338,7 @@ test('touch screens get no hover effects after a tap', async ({browser}) => {
   const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
   const page = await context.newPage();
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
   const frame = page.locator('#photoFrame');
   await frame.tap();
@@ -1355,7 +1355,7 @@ test('touch screens get no hover effects after a tap', async ({browser}) => {
 
 test('on PC the same elements still react to hover', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.locator('#photoFrame').hover();
   await expect.poll(() => page.locator('#photoFrame').evaluate((element) => getComputedStyle(element).scale)).toBe('1.03');
 });
@@ -1363,7 +1363,7 @@ test('on PC the same elements still react to hover', async ({page}) => {
 /* ===== coming next: できた場所（VRChatアセット・note記事一覧・配布アプリ）と、まだの場所 ===== */
 test('coming next lists the VRChat assets, the note article list and the app list before the COMING SOON slots', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   const live = page.locator('.next-card .slot-live');
   await expect(live).toHaveCount(3);
   await expect(live.locator('strong')).toHaveText(['VRChatアセット', 'note記事一覧', '配布アプリ']);
@@ -1382,7 +1382,7 @@ test('the COMING SOON slots lead to the 404 page', async ({page}) => {
   const notFound = fs.readFileSync(path.join(rootPath, '404.html'), 'utf8');
   // GitHub Pages answers unknown paths with 404.html; the local test server does not, so imitate it.
   await page.route('**/coming-soon/**', (route) => route.fulfill({status: 404, contentType: 'text/html; charset=utf-8', body: notFound}));
-  await ready(page, '/');
+  await ready(page, '/v/');
   const slots = page.locator('.slot-soon');
   await expect(slots).toHaveCount(3);
   await expect(slots.first()).toHaveAccessibleName('04 COMING SOON');
@@ -1414,7 +1414,7 @@ for (const width of [320, 1440]) {
   test(`the clock pill keeps one line and the same width in 24h and 12h mode at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 800});
     await mockNetwork(page);
-    await ready(page, '/');
+    await ready(page, '/v/');
     const clock = page.locator('#clock');
     const measure = () => clock.evaluate((element) => {
       const range = document.createRange();
@@ -1440,7 +1440,7 @@ for (const width of [320, 1440]) {
 /* ===== 右のメニュー: note記事（記事一覧）と配布アプリ ===== */
 test('the right menu offers the article list and the (upcoming) app list', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.locator('#rightTab').click();
   const nav = page.locator('#rightSheet .sheet-nav a');
   await expect(nav.locator('strong')).toHaveText(['リンク集', 'VRChat向けアセット', 'note記事', '配布アプリ']);
@@ -1453,7 +1453,7 @@ test('the right menu offers the article list and the (upcoming) app list', async
 /* ===== 配布アプリ（/apps/）と F Launcher のページ（/f-launcher/） ===== */
 test('the right menu opens the app list, which lists F Launcher by its icon and name', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/');
+  await ready(page, '/v/');
   await page.locator('#rightTab').click();
   await page.locator('#rightSheet a[href="/apps/"]').click();
   await expect(page).toHaveURL(/\/apps\/$/);
@@ -1914,3 +1914,118 @@ for (const mode of ['light', 'dark']) {
     expect(await audit(page)).toEqual([]);
   });
 }
+
+/* ===== トップページは2つ: VRChat向け（/v/）とガジェット向け（/g/）。いちばん上（/）は404 ===== */
+test('the site root is a 404 page that leads to both homepages', async ({page}) => {
+  // GitHub Pages は index.html のない場所に 404.html を返す。ローカルのサーバーはそうしないので、同じ動きをまねる
+  expect(fs.existsSync(path.join(rootPath, 'index.html'))).toBe(false);
+  expect(fs.existsSync(path.join(rootPath, 'v', 'index.html'))).toBe(true);
+  expect(fs.existsSync(path.join(rootPath, 'g', 'index.html'))).toBe(true);
+  const notFound = fs.readFileSync(path.join(rootPath, '404.html'), 'utf8');
+  await mockNetwork(page);
+  await page.route(/127\.0\.0\.1:\d+\/$/, (route) => route.fulfill({status: 404, contentType: 'text/html; charset=utf-8', body: notFound}));
+  await ready(page, '/');
+  await expect(page.locator('#errorTitle')).toHaveText('このページは、まだ存在しないみたいです。');
+  await expect(page.locator('#errorPath')).toHaveText('/');
+  await expect(page.getByRole('link', {name: 'VRChat向けのページへ'})).toHaveAttribute('href', '/v/');
+  await expect(page.getByRole('link', {name: 'ガジェット向けのページへ'})).toHaveAttribute('href', '/g/');
+  expect(await audit(page)).toEqual([]);
+  const sitemap = fs.readFileSync(path.join(rootPath, 'sitemap.xml'), 'utf8');
+  expect(sitemap).toContain('<loc>https://superzero1288.github.io/v/</loc>');
+  expect(sitemap).toContain('<loc>https://superzero1288.github.io/g/</loc>');
+  expect(sitemap).not.toContain('<loc>https://superzero1288.github.io/</loc>');
+});
+
+test('the repository root keeps only the files that must live there', () => {
+  // アイコンは assets/icons/、隠しOSの起動は os/、仮想ファイルは site/、noteの同期は scripts/ にまとめる
+  const loose = fs.readdirSync(rootPath).filter((name) => /\.(svg|png|jpe?g|webp|js|mjs)$/.test(name));
+  expect(loose.sort()).toEqual(['apple-touch-icon.png', 'playwright.config.js']);
+  for (const icon of ['booth.svg', 'fanbox.png', 'github.svg', 'mercari.svg', 'note.svg', 'vrc-meikan.png', 'vrchat.svg', 'x.svg', 'yahoo-fleamarket.svg', 'youtube.svg']) {
+    expect(fs.existsSync(path.join(rootPath, 'assets', 'icons', icon)), icon).toBe(true);
+  }
+  for (const file of ['os/aether-boot.js', 'os/vastique-boot.js', 'site/zero-filesystem.js', 'scripts/sync-note.mjs']) {
+    expect(fs.existsSync(path.join(rootPath, file)), file).toBe(true);
+  }
+  expect(fs.readFileSync(path.join(rootPath, '.github/workflows/sync-note.yml'), 'utf8')).toContain('node scripts/sync-note.mjs');
+});
+
+test('the link directories load their service icons from assets/icons/', async ({page}) => {
+  const missing = [];
+  page.on('response', (response) => {
+    const target = new URL(response.url());
+    if (['127.0.0.1', 'localhost'].includes(target.hostname) && response.status() >= 400) missing.push(target.pathname);
+  });
+  await mockNetwork(page);
+  for (const url of ['/links.html', '/legacy/links.html']) {
+    await ready(page, url);
+    const icons = await page.locator('img[src^="/assets/icons/"]').evaluateAll((images) => images.map((image) => image.complete && image.naturalWidth > 0));
+    expect(icons.length, url).toBeGreaterThan(5);
+    expect(icons.every(Boolean), url).toBe(true);
+  }
+  expect(missing).toEqual([]);
+});
+
+for (const width of [320, 390, 1440]) {
+  for (const theme of ['dark', 'light']) {
+    test(`the gadget homepage (/g/) shows the same content in a calm layout at ${width}px (${theme})`, async ({page}) => {
+      await page.setViewportSize({width, height: 900});
+      await page.emulateMedia({colorScheme: theme});
+      await mockNetwork(page);
+      await ready(page, '/g/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      // ガジェット用のアカウント（アイコン・名前・ひとこと）
+      await expect(page.locator('h1')).toHaveText('ぜろくんでんせつ');
+      await expect(page.locator('.g-handle')).toHaveText('@ZErrrrrO_1288');
+      await expect(page.locator('.g-bio')).toContainText('スマホ好きの成れの果て');
+      await expect.poll(() => page.locator('.g-avatar').evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+      // /v/ と同じ内容: プロフィール・PC環境とスマホ布陣（content/ のファイル）・端末・リンク・note・GitHub・これから
+      await expect(page.locator('.g-about-desc')).toHaveText('趣味でUnityをしている一般高校生！いろんなことをしたいです');
+      await expect(page.locator('.g-tags li')).toHaveText(['Unity', 'VRChat', 'アセット配布', 'ガジェット']);
+      const pcLines = fs.readFileSync(path.join(rootPath, 'content/profile-pc.txt'), 'utf8').split(/\r?\n/).filter((line) => line.trim());
+      const phoneLines = fs.readFileSync(path.join(rootPath, 'content/profile-phones.txt'), 'utf8').split(/\r?\n/).filter((line) => line.trim());
+      await expect(page.locator('[data-spec-source="/content/profile-pc.txt"] div')).toHaveCount(pcLines.length);
+      await expect(page.locator('[data-spec-source="/content/profile-phones.txt"] div')).toHaveCount(phoneLines.length);
+      await expect(page.locator('#deviceList div')).toHaveCount(12);
+      await expect(page.locator('.g-link').first()).toHaveAttribute('href', 'https://x.com/ZErrrrrO_1288');
+      expect(await page.locator('.g-link').evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(expect.arrayContaining(['https://x.com/ZErrrrrO_VRC', 'https://www.youtube.com/@ZErrrrrO_VRC', 'https://zerrrrro.booth.pm/', 'https://github.com/SuperZero1288', '/links.html']));
+      await expect(page.locator('#noteList .g-note').first()).toHaveAttribute('href', /^\/blog\/n[0-9a-f]+\.html$/);
+      await expect(page.locator('.g-next:not(.is-soon)')).toHaveCount(3);
+      expect(await page.locator('.g-next').evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/vrchat-assets/', '/blog/', '/apps/', '/coming-soon/04/', '/coming-soon/05/', '/coming-soon/06/']);
+      await page.locator('#repoTab').click();
+      await expect(page.locator('#repoList a')).toHaveCount(3);
+      await page.locator('#noteTab').click();
+      // 落ち着いた色: 背景はほぼ黒（ダーク）か、明るい灰色（ライト）。ピンクは使わない
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === 'dark' ? 'rgb(11, 12, 14)' : 'rgb(244, 245, 247)');
+      await expectNoHorizontalOverflow(page);
+      await page.evaluate(() => document.querySelectorAll('.g-reveal').forEach((item) => item.classList.add('is-in')));
+      await page.waitForTimeout(700);
+      expect(await audit(page)).toEqual([]);
+    });
+  }
+}
+
+test('the gadget homepage remembers the chosen theme and the other pages lead back to it', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark'});
+  await mockNetwork(page);
+  await ready(page, '/g/');
+  const toggle = page.locator('#themeToggle');
+  await expect(toggle).toHaveAccessibleName('ライトモードにする');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveAccessibleName('ダークモードにする');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  // ガジェット向けのページから来たときは、ほかのページの「戻る」も /g/ へ
+  await page.locator('.g-footer-nav a[href="/links.html"]').click();
+  await expect(page).toHaveURL(/\/links\.html$/);
+  await expect(page.locator('#toolbar a[data-home]')).toHaveAttribute('href', '/g/');
+  await expect(page.locator('.page-actions a[data-home]')).toHaveAttribute('href', '/g/#content');
+  await expect(page.locator('.page-footer a[data-home]')).toHaveAttribute('href', '/g/');
+  await page.goto('/f-launcher/');
+  await expect(page.locator('.fl-footer a[data-home]')).toHaveAttribute('href', '/g/');
+  // VRChat向けのページから来たときは /v/ へ
+  await ready(page, '/v/');
+  await ready(page, '/blog/');
+  await expect(page.locator('#toolbar a[data-home]')).toHaveAttribute('href', '/v/');
+  await expect(page.locator('.page-footer a[data-home]')).toHaveAttribute('href', '/v/');
+});

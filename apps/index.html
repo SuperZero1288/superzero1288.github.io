@@ -15,9 +15,9 @@
 <link rel="stylesheet" href="/site/shapes.css?v=20261106-2">
 <link rel="stylesheet" href="/site/base.css?v=20261113-1">
 <link rel="stylesheet" href="/site/pages.css?v=20261113-1">
-<link rel="stylesheet" href="/apps/flauncher.css?v=20261127-6">
-<link rel="stylesheet" href="/apps/droidhub.css?v=20261127-6">
-<link rel="stylesheet" href="/apps/apps.css?v=20261127-6">
+<link rel="stylesheet" href="/apps/flauncher.css?v=20261203-1">
+<link rel="stylesheet" href="/apps/droidhub.css?v=20261203-1">
+<link rel="stylesheet" href="/apps/apps.css?v=20261203-1">
 <script src="/site/theme.js?v=20261113-1"></script>
 <script>
 // ページの切り替えのアニメーションで戻ってきたときは、ロード画面を出さず、アプリの世界も閉じておく。
@@ -36,7 +36,7 @@ addEventListener('pagereveal', (event) => {
 <link rel="expect" href="#main" blocking="render">
 <script src="/site/common.js?v=20261113-1" defer blocking="render"></script>
 <script src="/site/search.js?v=20261113-1" defer></script>
-<script src="/apps/apps.js?v=20261127-6" defer></script>
+<script src="/apps/apps.js?v=20261203-1" defer></script>
 </head>
 <body class="page page-apps">
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -54,7 +54,7 @@ addEventListener('pagereveal', (event) => {
 <h1 class="page-title">配布<span class="page-title-pop">アプリ</span></h1>
 <p class="page-lead">自分で作ったアプリを配布しています。今はどれも準備中ですが、公開したら各アプリのページからダウンロードできるようになります。</p>
 <div class="page-actions">
-<a class="btn btn-tonal" href="/#content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>ポートフォリオへ戻る</a>
+<a class="btn btn-tonal" href="/v/#content" data-home="content"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>ポートフォリオへ戻る</a>
 </div>
 </div>
 </header>
@@ -109,7 +109,7 @@ addEventListener('pagereveal', (event) => {
 </ul>
 </section>
 
-<footer class="page-footer"><span>ZERO / APPS</span><a href="/">ぜろくんでんせつ</a></footer>
+<footer class="page-footer"><span>ZERO / APPS</span><a href="/v/" data-home>ぜろくんでんせつ</a></footer>
 </main>
 
 <!-- アプリの世界（アプリを選んだときに、ページの後ろに円で広がる。アイコンやウィジェットの形が浮かぶ。文字は使わない） -->

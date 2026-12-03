@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,100..1000,0..100&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/site/shapes.css?v=20261106-2">
-<link rel="stylesheet" href="/apps/flauncher.css?v=20261127-6">
+<link rel="stylesheet" href="/apps/flauncher.css?v=20261203-1">
 <script>
 // 一覧から移ってきたとき: 押した場所から、このページが円で広がる（一覧で世界に入っていたときは、そのままつなぐ）
 addEventListener('pagereveal', (event) => {
@@ -34,7 +34,7 @@ addEventListener('pagereveal', (event) => {
 });
 </script>
 <link rel="expect" href="#main" blocking="render">
-<script src="/apps/apps.js?v=20261127-6" defer></script>
+<script src="/apps/apps.js?v=20261203-1" defer></script>
 </head>
 <body class="fl-page">
 <a class="fl-skip md-label-large" href="#main">本文へ移動</a>
@@ -42,7 +42,7 @@ addEventListener('pagereveal', (event) => {
 <a class="fl-brand" href="/f-launcher/"><span class="fl-app-icon is-small" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h11v3.6h-7v3.4h6v3.6h-6v6.4H7z"/></svg></span><span class="md-title-medium">F Launcher</span></a>
 <nav class="fl-appbar-nav" aria-label="ほかのページ">
 <a class="md-button md-button-text" href="/apps/">配布アプリ</a>
-<a class="md-icon-button" href="/" aria-label="ぜろくんでんせつのトップページへ" title="ぜろくんでんせつ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a>
+<a class="md-icon-button" href="/v/" data-home aria-label="ぜろくんでんせつのトップページへ" title="ぜろくんでんせつ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a>
 </nav>
 </header>
 
@@ -83,6 +83,6 @@ addEventListener('pagereveal', (event) => {
 </section>
 </main>
 
-<footer class="fl-footer md-body-medium"><span>F Launcher</span><nav aria-label="サイト"><a href="/apps/">配布アプリ</a><a href="/">ぜろくんでんせつ</a></nav></footer>
+<footer class="fl-footer md-body-medium"><span>F Launcher</span><nav aria-label="サイト"><a href="/apps/">配布アプリ</a><a href="/v/" data-home>ぜろくんでんせつ</a></nav></footer>
 </body>
 </html>
