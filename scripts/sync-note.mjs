@@ -360,7 +360,7 @@ function articleDocument(article, bodyHtml, coverPath) {
 <link rel="stylesheet" href="/site/shapes.css?v=20261106-2">
 <link rel="stylesheet" href="/site/base.css?v=20261113-1">
 <link rel="stylesheet" href="/site/pages.css?v=20261113-1">
-<script src="/site/theme.js?v=20261113-1"></script>
+<script src="/site/theme.js?v=20261204-1"></script>
 <script src="/site/common.js?v=20261113-1" defer></script>
 <script src="/site/search.js?v=20261113-1" defer></script>
 </head>

@@ -703,10 +703,17 @@ test('the homepage keeps the familiar controls: side sheets, clock, profile and 
   await expect(allArticles).not.toHaveAttribute('target', /.+/);
 });
 
-test('the site remembers dark mode and the theme colour', async ({page}) => {
+test('the site starts dark and remembers light mode, dark mode and the theme colour', async ({page}) => {
   await page.emulateMedia({colorScheme: 'light'});
   await mockNetwork(page);
   await ready(page, '/v/');
+  // 選んだことがなければ、端末がライトでもダークから始まる
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#themeButton')).toHaveAttribute('aria-label', 'ライトモードにする');
+  await page.locator('#themeButton').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await ready(page, '/v/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.locator('#themeButton').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.locator('#hueButton').click();
@@ -1035,6 +1042,8 @@ for (const mode of ['light', 'dark']) {
   for (const url of ['/links.html', '/blog/n8d41d4a76214.html', '/404.html']) {
     test(`${url} passes the accessibility audit in ${mode} mode`, async ({page}) => {
       await page.emulateMedia({colorScheme: mode});
+      // 最初はダーク。ライトは、選んで保存したときだけ
+      if (mode === 'light') await page.addInitScript(() => localStorage.setItem('zero-next-appearance', JSON.stringify({mode: 'light'})));
       await mockNetwork(page);
       await ready(page, url);
       await expect(page.locator('#themeButton')).toHaveAccessibleName(mode === 'dark' ? 'ライトモードにする' : 'ダークモードにする');
@@ -1075,17 +1084,20 @@ for (const url of ['/links.html', '/vrchat-assets/', '/blog/n8d41d4a76214.html',
   });
 }
 
-test('dark mode and the theme colour carry over to every page', async ({page}) => {
-  await page.emulateMedia({colorScheme: 'light'});
+test('light mode and the theme colour carry over to every page', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark'});
   await mockNetwork(page);
   await ready(page, '/links.html');
+  // 最初はダーク。ライトに切り替えると、ほかのページもライトになる
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.locator('#themeButton').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.locator('#hueButton').click();
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim())).not.toBe('5');
   const hue = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim());
-  for (const url of ['/v/', '/vrchat-assets/', '/blog/n8d41d4a76214.html', '/404.html']) {
+  for (const url of ['/v/', '/vrchat-assets/', '/blog/n8d41d4a76214.html', '/404.html', '/apps/']) {
     await ready(page, url);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--h').trim())).toBe(hue);
   }
 });
@@ -1909,6 +1921,7 @@ for (const width of [320, 1440]) {
 for (const mode of ['light', 'dark']) {
   test(`the note article list passes the accessibility audit in ${mode} mode`, async ({page}) => {
     await page.emulateMedia({colorScheme: mode});
+    if (mode === 'light') await page.addInitScript(() => localStorage.setItem('zero-next-appearance', JSON.stringify({mode: 'light'})));
     await mockNetwork(page);
     await ready(page, '/blog/');
     expect(await audit(page)).toEqual([]);
@@ -1937,7 +1950,65 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-test('scrolling the hub picks the card in the middle of the screen, stops it there and uses its theme', async ({page}) => {
+test('on a PC, hovering a choice on the hub turns the page into that homepage theme without moving anything', async ({page}) => {
+  await mockNetwork(page);
+  await ready(page, '/');
+  const html = page.locator('html');
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const boxes = () => page.evaluate(() => ['.hub-head', '.hub-title', '.hub-lead', '.hub-card-v', '.hub-card-g'].map((selector) => {
+    const rect = document.querySelector(selector).getBoundingClientRect();
+    return [selector, Math.round(rect.x), Math.round(rect.y), Math.round(rect.width), Math.round(rect.height)];
+  }));
+  // 何もしていないときは、2つを混ぜたダークの見た目。PC では2枚が横に並び、スクロールの案内は出さない
+  await expect.poll(background).toBe('rgb(18, 17, 19)');
+  await expect(page.locator('.hub-layer-mix')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.hub-hint')).toBeHidden();
+  const [vBox, gBox] = [await page.locator('.hub-card-v').boundingBox(), await page.locator('.hub-card-g').boundingBox()];
+  expect(Math.round(vBox.y)).toBe(Math.round(gBox.y));
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none');
+  const layout = await boxes();
+  // VRChat のカードにカーソルを当てると、/v/ のテーマ（深いピンクの面・ポップな見出し）
+  await page.mouse.move(vBox.x + vBox.width / 2, vBox.y + vBox.height / 2);
+  await expect(html).toHaveAttribute('data-hub', 'v');
+  await expect(page.locator('.hub-title .hub-swap.is-v')).toHaveCSS('opacity', '1');
+  await expect.poll(() => page.locator('.hub-layer-v').evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+  await expect.poll(background).not.toBe('rgb(18, 17, 19)');
+  expect(await audit(page)).toEqual([]);
+  // ガジェットのカードへ移ると、/g/ のテーマ（ほぼ黒の面・水色）
+  await page.mouse.move(gBox.x + gBox.width / 2, gBox.y + gBox.height / 2, {steps: 8});
+  await expect(html).toHaveAttribute('data-hub', 'g');
+  await expect.poll(background).toBe('rgb(11, 12, 14)');
+  await expect(page.locator('.hub-title .hub-swap.is-g')).toHaveCSS('opacity', '1');
+  expect(await audit(page)).toEqual([]);
+  // カードから離れると、混ぜた見た目に戻る。どの状態でも、見出しとカードの位置と大きさは変わらない
+  await page.mouse.move(5, 5, {steps: 4});
+  await expect(html).toHaveAttribute('data-hub', 'mix');
+  await expect.poll(background).toBe('rgb(18, 17, 19)');
+  await expect.poll(boxes).toEqual(layout);
+  // キーボードで選んだときも変わる
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.hub-card-v')).toBeFocused();
+  await expect(html).toHaveAttribute('data-hub', 'v');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.hub-card-g')).toBeFocused();
+  await expect(html).toHaveAttribute('data-hub', 'g');
+});
+
+test('on a PC, scrolling the hub does not change the theme', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 520});
+  await mockNetwork(page);
+  await ready(page, '/');
+  await page.mouse.move(5, 5);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await page.waitForTimeout(400);
+  await expect(page.locator('html')).toHaveAttribute('data-hub', 'mix');
+});
+
+test('on phones, scrolling the hub picks the card in the middle of the screen, stops it there and uses its theme', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+  const page = await context.newPage();
   await mockNetwork(page);
   await ready(page, '/');
   const html = page.locator('html');
@@ -1949,16 +2020,17 @@ test('scrolling the hub picks the card in the middle of the screen, stops it the
     const rect = document.querySelector(selector).getBoundingClientRect();
     return [selector, Math.round(rect.x), Math.round(rect.y + scrollY), Math.round(rect.width), Math.round(rect.height)];
   }));
-  // いちばん上は、2つを混ぜたダークの見た目
+  // いちばん上は、2つを混ぜたダークの見た目と「スクロールして選ぶ」の案内
   await expect(html).toHaveAttribute('data-hub', 'mix');
   await expect.poll(background).toBe('rgb(18, 17, 19)');
+  await expect(page.locator('.hub-hint')).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('y mandatory');
+  await expectNoHorizontalOverflow(page);
   const layout = await boxes();
-  await page.mouse.move(720, 450);
   // 下へスクロールすると、VRChat のカードが真ん中で止まり、/v/ のテーマになる
   await page.mouse.wheel(0, 500);
   await expect(html).toHaveAttribute('data-hub', 'v');
-  await expect.poll(() => offset('.hub-card-v'), {timeout: 4000}).toBeLessThanOrEqual(2);
-  expect(Math.abs(await offset('.hub-card-v'))).toBeLessThanOrEqual(2);
+  await expect.poll(async () => Math.abs(await offset('.hub-card-v')), {timeout: 4000}).toBeLessThanOrEqual(2);
   await expect(page.locator('.hub-title .hub-swap.is-v')).toHaveCSS('opacity', '1');
   await expect.poll(background).not.toBe('rgb(18, 17, 19)');
   await page.waitForTimeout(900);
@@ -1970,6 +2042,7 @@ test('scrolling the hub picks the card in the middle of the screen, stops it the
   await expect.poll(background).toBe('rgb(11, 12, 14)');
   await page.waitForTimeout(900);
   expect(await audit(page)).toEqual([]);
+  await expectNoHorizontalOverflow(page);
   // いちばん上へ戻ると、混ぜた見た目。どのテーマでも、見出しとカードの位置と大きさは変わらない
   await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
   await expect(html).toHaveAttribute('data-hub', 'mix');
@@ -1983,17 +2056,7 @@ test('scrolling the hub picks the card in the middle of the screen, stops it the
   await page.keyboard.press('Tab');
   await expect(page.locator('.hub-card-g')).toBeFocused();
   await expect(html).toHaveAttribute('data-hub', 'g');
-});
-
-test('on touch screens the hub also picks by scrolling and the cards open the pages', async ({browser}) => {
-  const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
-  const page = await context.newPage();
-  await mockNetwork(page);
-  await ready(page, '/');
-  await expect(page.locator('html')).toHaveAttribute('data-hub', 'mix');
-  await page.locator('.hub-card-g').evaluate((card) => card.scrollIntoView({block: 'center', behavior: 'instant'}));
-  await expect(page.locator('html')).toHaveAttribute('data-hub', 'g');
-  await expectNoHorizontalOverflow(page);
+  // 押すと、そのページが開く
   await page.locator('.hub-card-g').tap();
   await expect(page).toHaveURL(/\/g\/$/);
   await context.close();

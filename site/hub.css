@@ -1,8 +1,10 @@
 /* ぜろくんでんせつ — いちばん上のページ（/）。VRChat（/v/）とガジェット（/g/）を選ぶハブ。ダークが基本。
-   いちばん上（mix）は、2つのデザインを混ぜた見た目: ほぼ黒の面に、/v/ のポップな形と /g/ のグラファイトの板。
-   下へスクロールすると、カードが1枚ずつ画面の真ん中で止まり（スクロールスナップ）、真ん中のカードのページのテーマ
-   （色・背景の世界・見出しの書体と文）に変わる（hub.js）。新しい世界は、画面の真ん中から円で広がる。
-   カードの中身と大きさはテーマで変えないので、スクロールの途中で部品が動くことはない。 */
+   何もしていないとき（mix）は、2つのデザインを混ぜた見た目: ほぼ黒の面に、/v/ のポップな形と /g/ のグラファイトの板。
+   選んだカードのページのテーマ（色・背景の世界・見出しの書体と文）に変わる（hub.js）。選び方は端末で違う:
+   - PC（カーソルのある端末）: 2枚のカードを横に並べ、カーソルを当てたカードのテーマに。カーソルの場所から円で広がる
+   - スマホ（指で操作する端末。下の @media (hover:none) and (pointer:coarse)）: カードを縦に並べ、スクロールすると
+     1枚ずつ画面の真ん中で止まり（スクロールスナップ）、真ん中のカードのテーマに。画面の真ん中から円で広がる
+   カードの中身と大きさはテーマで変えないので、カーソルやスクロールの途中で部品が動くことはない。 */
 
 :root{
 --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -37,10 +39,8 @@ color-scheme:dark
 :root[data-hub="g"]{--bg:#0b0c0e;--ink:var(--g-ink);--ink-2:var(--g-ink-2);--focus:var(--g-accent)}
 
 *,*::before,*::after{box-sizing:border-box}
-/* カードが画面の真ん中で止まるように（いちばん上と、いちばん下でも止まる） */
-html{-webkit-text-size-adjust:100%;scroll-snap-type:y mandatory;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.7 var(--g-font);-webkit-font-smoothing:antialiased;transition:background-color .5s var(--ease),color .4s var(--ease)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.7 var(--g-font);-webkit-font-smoothing:antialiased;transition:background-color .35s var(--ease),color .35s var(--ease)}
 img{display:block;max-width:100%}
 a{color:inherit}
 p,h1,ul{margin:0}
@@ -50,19 +50,16 @@ ul{padding:0;list-style:none}
 .hub-skip{position:fixed;left:16px;top:-80px;z-index:50;padding:10px 18px;background:var(--ink);color:var(--bg);border-radius:999px;font-weight:700;text-decoration:none}
 .hub-skip:focus{top:12px}
 
-/* ===== 背景の世界: 3枚を重ね、今のテーマの1枚を、画面の真ん中から円で広げて見せる ===== */
+/* ===== 背景の世界: 3枚を重ね、今のテーマの1枚だけを見せる（PC は、ページ全体がカーソルの場所から円で切り替わる） ===== */
 .hub-world{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.hub-layer{position:absolute;inset:0;z-index:0;visibility:hidden;clip-path:circle(0 at 50% 50%);transition:clip-path 0s .8s,visibility 0s .8s}
-:root[data-hub="mix"] .hub-layer-mix,:root[data-hub="v"] .hub-layer-v,:root[data-hub="g"] .hub-layer-g{z-index:1;visibility:visible;clip-path:circle(150vmax at 50% 50%);transition:clip-path .8s var(--ease-out),visibility 0s}
-@media(prefers-reduced-motion:reduce){
-.hub-layer{clip-path:none;opacity:0;transition:opacity .3s var(--ease),visibility 0s .3s}
-:root[data-hub="mix"] .hub-layer-mix,:root[data-hub="v"] .hub-layer-v,:root[data-hub="g"] .hub-layer-g{clip-path:none;opacity:1;transition:opacity .3s var(--ease),visibility 0s}
-}
+.hub-layer{position:absolute;inset:0;opacity:0;transition:opacity .4s var(--ease)}
+:root[data-hub="mix"] .hub-layer-mix,:root[data-hub="v"] .hub-layer-v,:root[data-hub="g"] .hub-layer-g{opacity:1}
 /* 混ぜた見た目: 左上に /v/ のポップな形、右下に /g/ のグラファイトの板と点の格子 */
 .hub-layer-mix{background:#121113}
 .hub-blob{position:absolute;aspect-ratio:1}
-.hub-blob-1{left:-12vmin;top:-14vmin;width:52vmin;background:oklch(.42 .12 5);clip-path:var(--shape-cookie9);rotate:-12deg}
-.hub-blob-2{left:30vmin;top:6vmin;width:13vmin;background:oklch(.66 .12 95);clip-path:var(--shape-flower);rotate:18deg}
+/* PC は見出しの文字が形の上に重なるので、形は暗めにして文字を読みやすく */
+.hub-blob-1{left:-12vmin;top:-14vmin;width:52vmin;background:oklch(.3 .085 5);clip-path:var(--shape-cookie9);rotate:-12deg}
+.hub-blob-2{left:30vmin;top:6vmin;width:13vmin;background:oklch(.36 .065 95);clip-path:var(--shape-flower);rotate:18deg}
 .hub-slab{position:absolute;right:-14vmin;bottom:-18vmin;width:64vmin;aspect-ratio:1;background:#1d1e22;border-radius:56px;rotate:-8deg;box-shadow:0 0 0 1px rgb(255 255 255 / .06)}
 .hub-layer-mix .hub-grid{position:absolute;right:-14vmin;bottom:-18vmin;width:64vmin;aspect-ratio:1;border-radius:56px;rotate:-8deg;background:radial-gradient(circle,rgb(255 255 255 / .14) 1px,transparent 1.6px) 0 0 / 18px 18px}
 /* /v/ の世界（ダーク）: 深いピンクの面に、色とりどりの M3E の形 */
@@ -86,8 +83,8 @@ ul{padding:0;list-style:none}
 .hub-layer-g .hub-grid{position:absolute;inset:0;background:linear-gradient(rgb(255 255 255 / .035) 1px,transparent 1px) 0 0 / 100% 64px,linear-gradient(90deg,rgb(255 255 255 / .035) 1px,transparent 1px) 0 0 / 64px 100%}
 
 /* ===== 見出し: 3つの見た目を同じ場所に重ね、今のテーマのものだけを見せる（大きさは変わらない） ===== */
-.hub{width:min(760px,100% - 40px);margin:0 auto}
-.hub-head{display:grid;align-content:center;justify-items:start;gap:14px;min-height:100vh;min-height:100svh;padding:48px 0 72px;scroll-snap-align:start}
+.hub{display:grid;grid-template-rows:auto auto 1fr;gap:clamp(28px,5vh,48px);width:min(1080px,100% - 40px);min-height:100vh;min-height:100svh;margin:0 auto;padding:clamp(40px,9vh,104px) 0 28px}
+.hub-head{display:grid;justify-items:start;gap:14px}
 .hub-eyebrow,.hub-title,.hub-lead{display:grid}
 .hub-swap{grid-area:1 / 1;transition:opacity .3s var(--ease),translate .45s var(--ease)}
 .hub-swap:not(.is-mix){opacity:0;visibility:hidden;translate:0 .3em}
@@ -101,16 +98,13 @@ ul{padding:0;list-style:none}
 .hub-title-pop{display:inline-block;padding:0 .16em .04em;background:var(--v-pop);color:#211a1e;border-radius:.28em;font-family:var(--v-display);rotate:-3deg}
 .hub-lead{max-width:34em;color:var(--ink-2);font-size:clamp(1rem,1.8vw,1.15rem);font-weight:500;word-break:auto-phrase;overflow-wrap:anywhere}
 .hub-lead .is-v{font-family:var(--v-font);font-weight:700}
-/* 下へスクロールしてね、の案内 */
-.hub-hint{display:inline-flex;align-items:center;gap:8px;margin-top:28px;padding:8px 16px 8px 18px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;color:var(--ink-2);font:500 13px/1 var(--mono);letter-spacing:.06em}
-.hub-hint svg{width:18px;height:18px;fill:currentColor}
-@media(prefers-reduced-motion:no-preference){.hub-hint svg{animation:hubBob 1.8s var(--ease) infinite}}
-@keyframes hubBob{50%{translate:0 4px}}
+/* 「スクロールして選ぶ」の案内は、スマホだけ */
+.hub-hint{display:none}
 
-/* ===== カード: アプリ配布ページの行のように、アイコン・名前・ひとこと・タグ・「ひらく」。1枚ずつ画面の真ん中で止まる ===== */
-.hub-choices{display:grid;gap:26vh;padding-bottom:32vh}
-.hub-choices li{display:grid;scroll-snap-align:center;scroll-snap-stop:always}
-.hub-card{position:relative;display:grid;grid-template-rows:auto auto auto auto auto;gap:14px;overflow:hidden;padding:0 26px 26px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .6s var(--spring),box-shadow .4s var(--ease),filter .4s var(--ease),opacity .4s var(--ease)}
+/* ===== カード: アプリ配布ページの行のように、アイコン・名前・ひとこと・タグ・「ひらく」 ===== */
+.hub-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+.hub-choices li{display:grid}
+.hub-card{position:relative;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:14px;overflow:hidden;padding:0 26px 26px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .5s var(--spring),box-shadow .35s var(--ease),filter .35s var(--ease),opacity .35s var(--ease)}
 .hub-card:active{transform:scale(.985)}
 /* VRChat: 深いピンクの面・丸い角・ポップな形 */
 .hub-card-v{background:var(--v-card);color:var(--v-ink);border-radius:36px;font-family:var(--v-font)}
@@ -150,26 +144,64 @@ ul{padding:0;list-style:none}
 .hub-card-go svg{width:20px;height:20px;fill:currentColor}
 .hub-card-v .hub-card-go{background:var(--v-primary);color:var(--v-on-primary);border-radius:23px;font-weight:900}
 .hub-card-g .hub-card-go{background:var(--g-ink);color:#0b0c0e;border-radius:999px;font-weight:600}
-/* 真ん中のカード（ピックアップ）は少し大きく、それ以外は少し小さく色を落とす */
-.hub-card{transform:scale(.96);filter:saturate(.6)}
-:root[data-hub="v"] .hub-card-v,:root[data-hub="g"] .hub-card-g{transform:scale(1);filter:none}
+/* 選んだカード: PC は少し浮き、もう一方は少し引っこむ（スマホは下で、大きさで見せる） */
+:root[data-hub="v"] .hub-card-v,:root[data-hub="g"] .hub-card-g{transform:translateY(-4px)}
 :root[data-hub="v"] .hub-card-v{box-shadow:0 26px 56px -26px oklch(.6 .18 5 / .6)}
 :root[data-hub="g"] .hub-card-g{box-shadow:0 0 0 1px rgb(156 198 238 / .35),0 24px 48px -24px rgb(0 0 0 / .9)}
 :root[data-hub="v"] .hub-card-v .hub-card-go,:root[data-hub="g"] .hub-card-g .hub-card-go{gap:12px}
 :root[data-hub="v"] .hub-card-v .hub-card-go{border-radius:14px}
-@media(prefers-reduced-motion:reduce){.hub-card,:root[data-hub] .hub-card{transform:none}}
+:root[data-hub="v"] .hub-card-g,:root[data-hub="g"] .hub-card-v{transform:scale(.975);filter:saturate(.55)}
 
 /* ===== いちばん下 ===== */
-.hub-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:12px 0 28px;color:var(--ink-2);font-size:14px;scroll-snap-align:end}
+.hub-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-top:12px;color:var(--ink-2);font-size:14px}
 .hub-foot nav,.hub-foot p{padding:4px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:999px}
 .hub-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .hub-foot a{text-decoration:none}
 .hub-foot a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 
+/* ===== PC のテーマの切り替え: 新しいテーマがカーソルの場所から円で広がる（hub.js が View Transitions で動かす） ===== */
+html.hub-morph::view-transition-old(root),html.hub-morph::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
 @media(max-width:760px){
-.hub{width:calc(100% - 28px)}
+.hub-choices{grid-template-columns:minmax(0,1fr)}
+.hub{width:calc(100% - 28px);padding-top:40px}
 .hub-card{padding:0 20px 22px}
 .hub-card-band,.hub-card-banner{margin:0 -20px;height:92px}
 .hub-card-icon{width:76px;margin-top:-38px}
 .hub-slab,.hub-layer-mix .hub-grid{width:80vmin;right:-30vmin;bottom:-30vmin}
 }
+
+/* ===== スマホ（指で操作する端末）: スクロールで選ぶ ===== */
+@media(hover:none) and (pointer:coarse){
+/* カードが画面の真ん中で止まるように（いちばん上と、いちばん下でも止まる） */
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+body{transition:background-color .5s var(--ease),color .4s var(--ease)}
+/* 見出しは画面の真ん中なので、左上の形は明るく */
+.hub-blob-1{background:oklch(.42 .12 5)}
+.hub-blob-2{background:oklch(.66 .12 95)}
+/* 背景の世界は、画面の真ん中から円で広がる */
+.hub-layer{opacity:1;z-index:0;visibility:hidden;clip-path:circle(0 at 50% 50%);transition:clip-path 0s .8s,visibility 0s .8s}
+:root[data-hub="mix"] .hub-layer-mix,:root[data-hub="v"] .hub-layer-v,:root[data-hub="g"] .hub-layer-g{z-index:1;visibility:visible;clip-path:circle(150vmax at 50% 50%);transition:clip-path .8s var(--ease-out),visibility 0s}
+/* 見出しで1画面、カードを縦に1枚ずつ */
+.hub{display:block;width:min(760px,100% - 28px);min-height:0;padding:0}
+.hub-head{align-content:center;min-height:100vh;min-height:100svh;padding:48px 0 72px;scroll-snap-align:start}
+.hub-hint{display:inline-flex;align-items:center;gap:8px;margin-top:28px;padding:8px 16px 8px 18px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;color:var(--ink-2);font:500 13px/1 var(--mono);letter-spacing:.06em}
+.hub-hint svg{width:18px;height:18px;fill:currentColor}
+.hub-choices{grid-template-columns:minmax(0,1fr);gap:26vh;padding-bottom:32vh}
+.hub-choices li{scroll-snap-align:center;scroll-snap-stop:always}
+.hub-card{grid-template-rows:auto auto auto auto auto;transition:transform .6s var(--spring),box-shadow .4s var(--ease),filter .4s var(--ease),opacity .4s var(--ease)}
+/* 真ん中のカード（ピックアップ）は少し大きく、それ以外は少し小さく色を落とす */
+.hub-card,:root[data-hub="v"] .hub-card-g,:root[data-hub="g"] .hub-card-v{transform:scale(.96);filter:saturate(.6)}
+:root[data-hub="v"] .hub-card-v,:root[data-hub="g"] .hub-card-g{transform:scale(1);filter:none}
+.hub-foot{padding:12px 0 28px;scroll-snap-align:end}
+}
+@media(hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
+.hub-hint svg{animation:hubBob 1.8s var(--ease) infinite}
+}
+@media(hover:none) and (pointer:coarse) and (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.hub-layer{clip-path:none;opacity:0;transition:opacity .3s var(--ease),visibility 0s .3s}
+:root[data-hub="mix"] .hub-layer-mix,:root[data-hub="v"] .hub-layer-v,:root[data-hub="g"] .hub-layer-g{clip-path:none;opacity:1;transition:opacity .3s var(--ease),visibility 0s}
+.hub-card,:root[data-hub] .hub-card{transform:none}
+}
+@keyframes hubBob{50%{translate:0 4px}}
