@@ -1,19 +1,22 @@
 // ぜろくんでんせつ — ガジェット向けのトップページ（/g/）の動き
 //  - ダーク/ライトの切り替え（選んだものはこの端末に保存。最初はダーク）
-//  - テーマ「Prism」（Material 3・Liquid Glass・Fluent 2 を溶かした新しいテーマ）の動き:
-//      カーソル（指）の場所を、状態レイヤーとふちの光に渡す・押した場所から広がる波紋・
-//      Chromium 系ではガラスのレンズを付ける・スクロールの端のぼかし・下へスクロールするとタブバーが小さくなる
+//  - テーマ「Prism」（Material 3・Fluent 2・Liquid Glass を溶かした新しいテーマ）の動き:
+//      ダーク/ライトはボタンから円が広がって切り替わる・押した場所から広がる波紋（M3）・
+//      今いる場所の目印（上のバーは Fluent の線、下のタブバーと更新の切り替えは、伸びながら滑るしずく）・
+//      下へスクロールするとタブバーが小さくなる・リストの行は上から順に少しずつ遅れて出てくる
 //  - 内容は VRChat向けのページ（/v/）と同じファイルから読む:
 //      ひとこと（content/hero-messages.txt）・PC環境とスマホ布陣（content/profile-*.txt）・
 //      note記事（blog/articles.json）・GitHub の更新（blog/latest-links.json）
 //    読めないときは、ページに書いてある内容をそのまま使う
 //  - この端末について（ブラウザが公開している情報だけ）
-//  - 更新のタブ、上のバー（スクロールで面が付く・今いる場所を示す）、画面に入るときのフェード
+//  - 更新のタブ、上のバー（スクロールで影が深くなる・今いる場所を示す）、画面に入るときのフェード
 (() => {
   'use strict';
   const root = document.documentElement;
   const $ = (id) => document.getElementById(id);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // M3 の decelerate のカーブ
+  const DECELERATE = 'cubic-bezier(.05,.7,.1,1)';
   const element = (tag, className = '', text = '') => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -40,9 +43,6 @@
     return response.text();
   }).then((text) => text.replace(/^﻿/, '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
 
-  /* ---------- ガラスのレンズ: SVG のフィルターを backdrop-filter で使えるのは Chromium 系だけ ---------- */
-  if (navigator.userAgentData?.brands?.some((item) => /Chromium/.test(item.brand))) root.classList.add('g-lens');
-
   /* ---------- ダーク/ライト ---------- */
   const THEME_KEY = 'zero-gadget-theme';
   const toggle = $('themeToggle');
@@ -51,11 +51,26 @@
     toggle.setAttribute('aria-label', dark ? 'ライトモードにする' : 'ダークモードにする');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101418' : '#f7f9ff');
   };
-  toggle.addEventListener('click', () => {
+  const applyTheme = () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     try { localStorage.setItem(THEME_KEY, root.dataset.theme); } catch {}
     showTheme();
     renderDevice();
+  };
+  toggle.addEventListener('click', () => {
+    if (!document.startViewTransition || reducedMotion.matches) { applyTheme(); return; }
+    // ボタンの場所から、新しい色が円で広がる
+    const rect = toggle.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('g-theme-morph');
+    const transition = document.startViewTransition(applyTheme);
+    transition.ready.then(() => root.animate(
+      {clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`]},
+      {duration: 560, easing: 'cubic-bezier(.2,0,0,1)', pseudoElement: '::view-transition-new(root)'},
+    )).catch(() => {});
+    transition.finished.catch(() => {}).finally(() => root.classList.remove('g-theme-morph'));
   });
   showTheme();
 
@@ -173,9 +188,20 @@
     }));
   }).catch((error) => console.warn('GitHubの更新情報はページ内の表示を使います', error));
 
-  /* ---------- 更新のタブ（左右の矢印キーでも切り替え） ---------- */
+  /* ---------- リストの行が、上から順に少しずつ遅れて出てくる ---------- */
+  const riseItems = (list) => {
+    if (!list || reducedMotion.matches) return;
+    [...list.children].forEach((item, index) => item.animate(
+      [{opacity: 0, translate: '0 12px'}, {opacity: 1, translate: '0 0'}],
+      {duration: 420, delay: Math.min(index, 6) * 36, easing: DECELERATE, fill: 'backwards'},
+    ));
+  };
+
+  /* ---------- 更新のタブ（左右の矢印キーでも切り替え）。しずくは伸びながら滑り、中身は下から出てくる ---------- */
+  const tabList = document.querySelector('.g-tabs');
   const tabs = [...document.querySelectorAll('.g-tabs [role="tab"]')];
   const selectTab = (tab, focus) => {
+    const changed = tab.getAttribute('aria-selected') !== 'true';
     tabs.forEach((item) => {
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected));
@@ -183,6 +209,14 @@
       $(item.getAttribute('aria-controls')).hidden = !selected;
     });
     if (focus) tab.focus();
+    if (!changed || reducedMotion.matches) return;
+    tabList.animate(
+      [{scale: '1 1'}, {scale: '1.12 .9', offset: .3}, {scale: '.97 1.03', offset: .68}, {scale: '1 1'}],
+      {duration: 500, easing: 'cubic-bezier(.3,0,.2,1)', pseudoElement: '::before'},
+    );
+    const panel = $(tab.getAttribute('aria-controls'));
+    panel.animate([{opacity: 0}, {opacity: 1}], {duration: 220, easing: 'linear'});
+    riseItems(panel.querySelector('.g-notes, .g-repos'));
   };
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => selectTab(tab, false));
@@ -194,68 +228,141 @@
     });
   });
 
-  /* ---------- スクロール: バーの下の内容をぼかす（スクロールエッジ）・下へ進むとタブバーを小さく、上へ戻すと元に ---------- */
+  /* ---------- 今いる場所の目印 ----------
+     上のバー（PC）: 選んでいる場所の下の Fluent の線。進む向きの端が先に伸び、あとの端が追いつく（CSS の --l / --r）
+     下のタブバー（スマホ）: しずくが1つだけあり、選んだ場所へバネで滑る。遠くへ行くほど横に伸びて、縦に縮む（CSS の --i） */
+  const sectionIds = ['profile', 'spec', 'links', 'updates', 'next'];
+  const sections = sectionIds.map((id) => $(id));
+  const navLinks = [...document.querySelectorAll('.g-nav a, .g-tabbar a')];
+  const nav = document.querySelector('.g-nav');
+  const navMark = nav?.querySelector('.g-nav-indicator');
+  const navItems = [...(nav?.querySelectorAll('a') || [])];
   const tabbar = $('tabbar');
-  let lastY = scrollY;
+  const tabInner = tabbar?.querySelector('.g-tabbar-inner');
+  const tabMark = tabbar?.querySelector('.g-tab-indicator');
+  // 動かさずに置きなおす（最初に出るとき・画面の大きさが変わったとき）
+  const place = (mark, update) => {
+    mark.classList.add('is-jump');
+    update();
+    mark.getBoundingClientRect();
+    mark.classList.remove('is-jump');
+  };
+  const placeNav = (index, previous) => {
+    if (!navMark) return;
+    if (index < 0) { nav.classList.remove('has-current'); return; }
+    const link = navItems[index];
+    const update = () => {
+      nav.style.setProperty('--l', `${link.offsetLeft}px`);
+      nav.style.setProperty('--r', `${nav.clientWidth - link.offsetLeft - link.offsetWidth}px`);
+    };
+    if (previous < 0 || !nav.classList.contains('has-current')) place(navMark, update);
+    else {
+      nav.dataset.dir = index > previous ? 'next' : 'prev';
+      update();
+    }
+    nav.classList.add('has-current');
+  };
+  const moveTabMark = (index, previous) => {
+    if (!tabMark) return;
+    if (index < 0) { tabInner.classList.remove('has-current'); return; }
+    if (previous < 0) {
+      place(tabMark, () => tabInner.style.setProperty('--i', index));
+      tabInner.classList.add('has-current');
+      return;
+    }
+    tabInner.style.setProperty('--i', index);
+    if (reducedMotion.matches || !tabMark.checkVisibility()) return;
+    const distance = Math.abs(index - previous);
+    const stretch = 1 + Math.min(.12 + .14 * distance, .6);
+    tabMark.animate(
+      [{scale: '1 1'}, {scale: `${stretch} ${(1 / Math.sqrt(stretch)).toFixed(3)}`, offset: .3}, {scale: '.96 1.05', offset: .66}, {scale: '1 1'}],
+      {duration: 480 + 40 * distance, easing: 'cubic-bezier(.3,0,.2,1)'},
+    );
+  };
+  let current = -1;
+  const setCurrent = (index) => {
+    if (index === current) return;
+    const previous = current;
+    current = index;
+    navLinks.forEach((link) => {
+      if (index >= 0 && link.getAttribute('href') === `#${sectionIds[index]}`) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    placeNav(index, previous);
+    moveTabMark(index, previous);
+  };
+  // 今いる場所: 画面の上から 40% の線を越えた、最後のセクション（いちばん下まで来たら、最後のセクション）
+  const pick = () => {
+    if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) return sections.length - 1;
+    const line = innerHeight * .4;
+    let index = -1;
+    sections.forEach((section, i) => { if (section && section.getBoundingClientRect().top <= line) index = i; });
+    return index;
+  };
+  // 押した場所へスクロールしているあいだは、目印を途中の場所に寄り道させない
+  // （タブバーも、そのあいだは小さくしない）。着いたとき・自分でスクロールしたとき・時間がたったときに戻す
+  let locked = false;
+  let lockedTo = -1;
+  let lockTimer = 0;
   let travel = 0;
+  const unlock = (force) => {
+    if (!locked || (!force && pick() !== lockedTo)) return;
+    locked = false;
+    travel = 0;
+    clearTimeout(lockTimer);
+    setCurrent(pick());
+  };
+  navLinks.forEach((link) => link.addEventListener('click', () => {
+    const index = sectionIds.indexOf(link.getAttribute('href').slice(1));
+    if (index < 0) return;
+    setCurrent(index);
+    locked = true;
+    lockedTo = index;
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(() => unlock(true), 1800);
+  }));
+  addEventListener('scrollend', () => unlock(false));
+  addEventListener('wheel', () => unlock(true), {passive: true});
+  addEventListener('touchstart', (event) => { if (!event.target.closest?.('.g-tabbar')) unlock(true); }, {passive: true});
+
+  /* ---------- スクロール: 上のバーの影を深くする・下へ進むとタブバーを小さく、上へ戻すと元に・今いる場所 ---------- */
+  let lastY = scrollY;
+  let frame = 0;
   const onScroll = () => {
+    frame = 0;
     const y = scrollY;
     root.classList.toggle('g-scrolled', y > 8);
     const delta = y - lastY;
     lastY = y;
+    if (locked) return;
     // 少しの揺れでは変えない（同じ向きに 24px 進んだら）
     travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
     if (y < 80) tabbar?.classList.remove('is-min');
     else if (travel > 24) tabbar?.classList.add('is-min');
     else if (travel < -24) tabbar?.classList.remove('is-min');
+    setCurrent(pick());
   };
-  addEventListener('scroll', onScroll, {passive: true});
+  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(onScroll); }, {passive: true});
   onScroll();
+  // 画面の大きさや文字が変わったら、上のバーの線を置きなおす
+  const replaceNav = () => { if (current >= 0) placeNav(current, -1); };
+  addEventListener('resize', replaceNav, {passive: true});
+  document.fonts?.ready.then(replaceNav);
   // タブバーを押したら、元の大きさに
   tabbar?.addEventListener('pointerdown', () => tabbar.classList.remove('is-min'));
   tabbar?.addEventListener('focusin', () => tabbar.classList.remove('is-min'));
 
-  // ツールバーの下にヘッダー画像があるあいだは、ガラスを暗い写真向けにする（画面の上 10% の帯と重なっているか）
-  const banner = document.querySelector('.g-banner');
-  if (banner && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => root.classList.toggle('g-over-media', entry.isIntersecting), {rootMargin: '0px 0px -90% 0px'}).observe(banner);
-  }
-
-  /* ---------- 光: カーソル（指）の場所を、その下の部品に --gx / --gy で渡す ----------
-     M3 の状態レイヤーはその場所から明るくなり、板とガラスのふちはその近くだけ光る（gadget.css の「光」） */
+  /* ---------- M3 の波紋: 押した場所から広がる（下のタブバーは、しずくと同じ大きさの中で） ---------- */
   const PRESSABLE = '.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand';
-  const LIT = `${PRESSABLE},.g-card,.g-links,.g-repos,.g-glass,.g-meta div`;
-  let lightEvent = null;
-  let lightFrame = 0;
-  const light = () => {
-    lightFrame = 0;
-    // 重なっている部品（行と、それを入れた板など）の、それぞれの場所で
-    let node = lightEvent.target.closest?.(LIT);
-    while (node) {
-      const rect = node.getBoundingClientRect();
-      node.style.setProperty('--gx', `${Math.round(lightEvent.clientX - rect.left)}px`);
-      node.style.setProperty('--gy', `${Math.round(lightEvent.clientY - rect.top)}px`);
-      node = node.parentElement?.closest(LIT);
-    }
-  };
-  document.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch') return;
-    lightEvent = event;
-    if (!lightFrame) lightFrame = requestAnimationFrame(light);
-  }, {passive: true});
-
-  /* ---------- M3 の波紋: 押した場所から広がる ---------- */
   document.addEventListener('pointerdown', (event) => {
-    // 指で押したときも、その場所から光る
-    lightEvent = event;
-    light();
     const target = event.target.closest?.(PRESSABLE);
     if (!target || reducedMotion.matches || event.button > 0) return;
-    const rect = target.getBoundingClientRect();
+    const host = target.querySelector(':scope > .g-tab-icon') || target;
+    const rect = host.getBoundingClientRect();
     const size = Math.hypot(rect.width, rect.height) * 2;
     const ripple = element('span', 'g-ripple');
     ripple.style.cssText = `width:${size}px;height:${size}px;left:${event.clientX - rect.left - size / 2}px;top:${event.clientY - rect.top - size / 2}px`;
-    target.append(ripple);
+    host.append(ripple);
     const release = () => {
       ripple.classList.add('is-out');
       setTimeout(() => ripple.remove(), 320);
@@ -264,33 +371,17 @@
     addEventListener('pointercancel', release, {once: true});
   });
 
-  /* ---------- 今いるセクションを、上のバーと下のタブバーで示す ---------- */
-  const navLinks = [...document.querySelectorAll('.g-nav a, .g-tabbar a')];
-  if ('IntersectionObserver' in window) {
-    const sections = [...new Set(navLinks.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean))];
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach((link) => {
-          if (link.getAttribute('href') === `#${entry.target.id}`) link.setAttribute('aria-current', 'true');
-          else link.removeAttribute('aria-current');
-        });
-      });
-    }, {rootMargin: '-45% 0px -50% 0px'});
-    sections.forEach((section) => spy.observe(section));
-
-    /* ---------- 画面に入るときに、そっと出てくる ---------- */
-    const reveals = [...document.querySelectorAll('.g-reveal')];
-    if (reducedMotion.matches) reveals.forEach((item) => item.classList.add('is-in'));
-    else {
-      const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-in');
-        reveal.unobserve(entry.target);
-      }), {rootMargin: '0px 0px -8% 0px'});
-      reveals.forEach((item) => reveal.observe(item));
-    }
-  } else {
-    document.querySelectorAll('.g-reveal').forEach((item) => item.classList.add('is-in'));
+  /* ---------- 画面に入るときに、そっと出てくる（リストは行が順に） ---------- */
+  const reveals = [...document.querySelectorAll('.g-reveal')];
+  if (reducedMotion.matches || !('IntersectionObserver' in window)) reveals.forEach((item) => item.classList.add('is-in'));
+  else {
+    const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const item = entry.target;
+      item.classList.add('is-in');
+      if (item.classList.contains('g-stagger')) riseItems(item.querySelector('.g-notes') || item);
+      reveal.unobserve(item);
+    }), {rootMargin: '0px 0px -8% 0px'});
+    reveals.forEach((item) => reveal.observe(item));
   }
 })();
