@@ -2107,7 +2107,7 @@ test('the link directories load their service icons from assets/icons/', async (
 
 for (const width of [320, 390, 1440]) {
   for (const theme of ['dark', 'light']) {
-    test(`the gadget homepage (/g/) shows the same content in a calm layout at ${width}px (${theme})`, async ({page}) => {
+    test(`the gadget homepage (/g/) shows the same content in the Material 3 × Liquid Glass × Fluent theme at ${width}px (${theme})`, async ({page}) => {
       await page.setViewportSize({width, height: 900});
       // 端末の設定がライトでも、最初はダーク。ライトは、切り替えて保存したときだけ
       await page.emulateMedia({colorScheme: 'light'});
@@ -2136,8 +2136,11 @@ for (const width of [320, 390, 1440]) {
       await page.locator('#repoTab').click();
       await expect(page.locator('#repoList a')).toHaveCount(3);
       await page.locator('#noteTab').click();
-      // 落ち着いた色: 背景はほぼ黒（ダーク）か、明るい灰色（ライト）。ピンクは使わない
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === 'dark' ? 'rgb(11, 12, 14)' : 'rgb(244, 245, 247)');
+      // 色は Material 3 の surface（アイコンの髪の水色 #9cc6ee から作った配色）。ピンクは使わない
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === 'dark' ? 'rgb(12, 14, 17)' : 'rgb(248, 249, 254)');
+      // 操作の層（ツールバー・ダーク/ライト・更新の切り替え）だけが Liquid Glass。内容のカードはガラスにしない
+      expect(await page.locator('.g-glass').evaluateAll((items) => items.filter((item) => item.checkVisibility()).map((item) => item.className.split(' ')[0]))).toEqual(width > 860 ? ['g-brand', 'g-nav', 'g-icon-btn', 'g-tabs'] : ['g-brand', 'g-icon-btn', 'g-tabbar-inner', 'g-tabs']);
+      expect(await page.locator('.g-card, .g-note, .g-link').evaluateAll((items) => items.every((item) => getComputedStyle(item).backdropFilter === 'none'))).toBe(true);
       await expectNoHorizontalOverflow(page);
       await page.evaluate(() => document.querySelectorAll('.g-reveal').forEach((item) => item.classList.add('is-in')));
       await page.waitForTimeout(700);
@@ -2145,6 +2148,55 @@ for (const width of [320, 390, 1440]) {
     });
   }
 }
+
+test('on phones, the gadget homepage has a Liquid Glass tab bar that shrinks while scrolling down and marks the current section', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+  const page = await context.newPage();
+  await mockNetwork(page);
+  await ready(page, '/g/');
+  const tabbar = page.locator('#tabbar');
+  await expect(tabbar).toBeVisible();
+  await expect(page.locator('.g-nav')).toBeHidden();
+  await expect(tabbar.locator('a')).toHaveText(['Profile', 'Spec', 'Links', 'Updates', 'Next']);
+  await expect(tabbar).not.toHaveClass(/is-min/);
+  // 下へスクロールすると小さくなり（文字が消える）、今いる場所は塗りのアイコンで示す
+  for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, 300);
+  await expect(tabbar).toHaveClass(/is-min/);
+  await expect(tabbar.locator('a[aria-current="true"]')).toHaveCount(1);
+  await expect(tabbar.locator('a[aria-current="true"] .g-ico-filled')).toBeVisible();
+  await expect(tabbar.locator('a[aria-current="true"] .g-ico-regular')).toBeHidden();
+  await expect(page.locator('html')).toHaveClass(/g-scrolled/);
+  // 上へ戻すと、元の大きさに
+  await page.mouse.wheel(0, -200);
+  await expect(tabbar).not.toHaveClass(/is-min/);
+  // 押すと、その場所へ移る
+  await tabbar.getByRole('link', {name: 'Links'}).tap();
+  await expect(page).toHaveURL(/#links$/);
+  await expect.poll(() => page.locator('#links').evaluate((section) => Math.round(section.getBoundingClientRect().top))).toBeLessThan(140);
+  await expectNoHorizontalOverflow(page);
+  await page.evaluate(() => document.querySelectorAll('.g-reveal').forEach((item) => item.classList.add('is-in')));
+  await page.waitForTimeout(700);
+  expect(await audit(page)).toEqual([]);
+  await context.close();
+});
+
+test('the gadget homepage drops the glass when transparency or motion should be reduced', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.addInitScript(() => {
+    // 「透明度を下げる」は Playwright で切り替えられないので、メディアクエリの答えを差し替える
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (query) => (/prefers-reduced-transparency/.test(query) ? {matches: true, media: query, addEventListener() {}, removeEventListener() {}} : original(query));
+  });
+  await mockNetwork(page);
+  await ready(page, '/g/');
+  // 動きを減らす: 見出しの形はそのまま（変化しない）、出てくる動きもない
+  expect(await page.locator('.g-reveal').evaluateAll((items) => items.every((item) => getComputedStyle(item).opacity === '1'))).toBe(true);
+  expect(await page.locator('.g-index-shape').first().evaluate((shape) => getComputedStyle(shape).transitionDuration)).toBe('0s');
+  // 「透明度を下げる」のときのガラスは CSS で不透明になる（ここではルールがあることを確かめる）
+  const rule = await page.evaluate(() => [...document.styleSheets].flatMap((sheet) => { try { return [...sheet.cssRules]; } catch { return []; } })
+    .some((rule) => rule.media && /prefers-reduced-transparency/.test(rule.media.mediaText) && /backdrop-filter:\s*none/.test(rule.cssText)));
+  expect(rule).toBe(true);
+});
 
 test('the gadget homepage remembers the chosen theme and the other pages lead back to it', async ({page}) => {
   await page.emulateMedia({colorScheme: 'dark'});

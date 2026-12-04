@@ -1,5 +1,7 @@
 // ぜろくんでんせつ — ガジェット向けのトップページ（/g/）の動き
 //  - ダーク/ライトの切り替え（選んだものはこの端末に保存。最初はダーク）
+//  - Liquid Glass: Chromium 系ではガラスのレンズを付ける・スクロールエッジ・下へスクロールするとタブバーが小さくなる
+//  - Material 3: 押した場所から広がる波紋
 //  - 内容は VRChat向けのページ（/v/）と同じファイルから読む:
 //      ひとこと（content/hero-messages.txt）・PC環境とスマホ布陣（content/profile-*.txt）・
 //      note記事（blog/articles.json）・GitHub の更新（blog/latest-links.json）
@@ -37,12 +39,16 @@
     return response.text();
   }).then((text) => text.replace(/^﻿/, '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
 
+  /* ---------- Liquid Glass のレンズ: SVG のフィルターを backdrop-filter で使えるのは Chromium 系だけ ---------- */
+  if (navigator.userAgentData?.brands?.some((item) => /Chromium/.test(item.brand))) root.classList.add('g-lens');
+
   /* ---------- ダーク/ライト ---------- */
   const THEME_KEY = 'zero-gadget-theme';
   const toggle = $('themeToggle');
   const showTheme = () => {
     const dark = root.dataset.theme !== 'light';
     toggle.setAttribute('aria-label', dark ? 'ライトモードにする' : 'ダークモードにする');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0e11' : '#f8f9fe');
   };
   toggle.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
@@ -187,14 +193,55 @@
     });
   });
 
-  /* ---------- 上のバー: スクロールすると面が付き、今いるセクションを示す ---------- */
-  const top = $('top');
-  const onScroll = () => top.classList.toggle('is-scrolled', scrollY > 8);
+  /* ---------- スクロール: バーの下の内容をぼかす（スクロールエッジ）・下へ進むとタブバーを小さく、上へ戻すと元に ---------- */
+  const tabbar = $('tabbar');
+  let lastY = scrollY;
+  let travel = 0;
+  const onScroll = () => {
+    const y = scrollY;
+    root.classList.toggle('g-scrolled', y > 8);
+    const delta = y - lastY;
+    lastY = y;
+    // 少しの揺れでは変えない（同じ向きに 24px 進んだら）
+    travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+    if (y < 80) tabbar?.classList.remove('is-min');
+    else if (travel > 24) tabbar?.classList.add('is-min');
+    else if (travel < -24) tabbar?.classList.remove('is-min');
+  };
   addEventListener('scroll', onScroll, {passive: true});
   onScroll();
-  const navLinks = [...document.querySelectorAll('.g-nav a')];
+  // タブバーを押したら、元の大きさに
+  tabbar?.addEventListener('pointerdown', () => tabbar.classList.remove('is-min'));
+  tabbar?.addEventListener('focusin', () => tabbar.classList.remove('is-min'));
+
+  // ツールバーの下にヘッダー画像があるあいだは、ガラスを暗い写真向けにする（画面の上 10% の帯と重なっているか）
+  const banner = document.querySelector('.g-banner');
+  if (banner && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => root.classList.toggle('g-over-media', entry.isIntersecting), {rootMargin: '0px 0px -90% 0px'}).observe(banner);
+  }
+
+  /* ---------- M3 の波紋: 押した場所から広がる ---------- */
+  const PRESSABLE = '.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand';
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target.closest?.(PRESSABLE);
+    if (!target || reducedMotion.matches || event.button > 0) return;
+    const rect = target.getBoundingClientRect();
+    const size = Math.hypot(rect.width, rect.height) * 2;
+    const ripple = element('span', 'g-ripple');
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${event.clientX - rect.left - size / 2}px;top:${event.clientY - rect.top - size / 2}px`;
+    target.append(ripple);
+    const release = () => {
+      ripple.classList.add('is-out');
+      setTimeout(() => ripple.remove(), 320);
+    };
+    addEventListener('pointerup', release, {once: true});
+    addEventListener('pointercancel', release, {once: true});
+  });
+
+  /* ---------- 今いるセクションを、上のバーと下のタブバーで示す ---------- */
+  const navLinks = [...document.querySelectorAll('.g-nav a, .g-tabbar a')];
   if ('IntersectionObserver' in window) {
-    const sections = navLinks.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+    const sections = [...new Set(navLinks.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean))];
     const spy = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
