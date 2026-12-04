@@ -13,7 +13,7 @@
   // hub.css の「スマホ」と同じ条件
   const touchScreen = matchMedia('(hover: none) and (pointer: coarse)');
   const cards = [...document.querySelectorAll('[data-hub-target]')];
-  const COLORS = {mix: '#121113', v: '#1c1617', g: '#0b0c0e'};
+  const COLORS = {mix: '#121113', v: '#1c1617', g: '#101418'};
   const current = () => root.dataset.hub || 'mix';
   const apply = (theme) => {
     if (current() === theme) return;

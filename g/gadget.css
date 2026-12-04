@@ -1,134 +1,141 @@
 /* ぜろくんでんせつ — ガジェット向けのトップページ（/g/）
-   Material 3（Expressive）・Liquid Glass（Apple）・Fluent 2（Microsoft）を混ぜたテーマ。役割を分けて組み合わせています。
-   - Material 3: 色（Material Color Utilities の TonalSpot〈2025年版〉で、アイコンの髪の水色 #9cc6ee から作った配色）、
-     角の丸み・状態レイヤー（ホバー8%・フォーカス/押下12%）・ボタン・チップ・カード、M3 Expressive の形（shapes.css）と形の変化、
-     見出しの英字（Roboto Flex）。値は @material/web のトークン（v0_192）から
-   - Liquid Glass: 操作のための層（上のツールバー・スマホの下のタブバー・切り替えボタン）だけをガラスにする。
-     内容の層には使わない（Apple の HIG）。ぼかしと明るさの調整（regular）、ふちの光、レンズ（Chromium 系だけ）、
-     スクロールエッジ（バーの下に来た内容をぼかす）、同心の角（外の丸み = 内の丸み + 余白）、下へスクロールするとタブバーが小さくなる
-   - Fluent 2: 背景の素材（Mica: ヘッダー画像を壁紙のようにぼかして色を重ねる）、影（shadow2〜64）、フォーカスの二重線、
-     小さな部品の角（4/6/8px）、動きのカーブ、アイコン（Fluent System Icons）、本文の文字（Windows では Segoe UI Variable）。
-     値は @fluentui/tokens（webDarkTheme / webLightTheme）から
-   ダークが基本で、ライトにも切り替えられる（選んだものはこの端末に保存）。 */
+   テーマ「Prism（プリズム）」: Material 3・Liquid Glass（Apple）・Fluent 2（Microsoft）を溶かして作った、新しいテーマ。
+   部品ごとに担当を分けるのではなく、どの部品も同じ3つの材料でできている。
+   - トーン（Material 3。Expressive ではない通常の M3）: 色の役割（Material Color Utilities の Tonal Spot〈2021年版〉で、
+     アイコンの髪の水色 #9cc6ee から作った配色）、状態レイヤー（ホバー8%・押下12%）と波紋、角の丸みの段階（12・16px）、
+     文字の大きさの段階（M3 の type scale）、標準の動きのカーブ
+   - ガラス（Liquid Glass）: 透けて、後ろをぼかす。上のふちに光る線、同心の角（外の丸み = 内の丸み + すき間）、
+     カーソル（指）の場所から光る、選んだものへ「しずく」がバネで滑る、押すとふくらむ、スクロールの端のぼかし
+   - 素材（Fluent 2）: 土台の Mica、Acrylic のこまかい粒、1px の細い縁（下のふちは少し暗い）と2段の影、
+     二重のフォーカスの輪、選んでいるものの小さなアクセントの線、Fluent System Icons、Segoe UI Variable
+   たとえば
+   - カード（板）: M3 の面の色が透けた板に、Acrylic の粒・Fluent の縁と影・ガラスの上のふちの光。角は M3 の丸と Apple のなめらかな角の間
+   - 選んでいるもの（しずく）: M3 の secondary container のガラスのしずくに、Fluent のアクセントの線。選びなおすとバネで滑る
+   - カーソルを当てる: M3 の状態レイヤーが、カーソルの場所から光る（Fluent の Reveal と、ガラスが光を受ける動き）。ふちも光る
+   文字は、その端末の文字（Windows: Segoe UI Variable・Apple: SF・Android ほか: Roboto）と Noto Sans JP。
+   ダークが基本で、ライトにも切り替えられる（選んだものはこの端末に保存）。
+   値は @material/material-color-utilities・@material/web・@fluentui/tokens と、Apple のガイドラインから。 */
 
 :root{
 color-scheme:dark;
-/* ---- Material 3 の色（ダーク） ---- */
---md-primary:#abcae9;
---md-on-primary:#23435d;
---md-primary-container:#375570;
---md-on-primary-container:#cee6ff;
---md-secondary-container:#2e3d4b;
---md-on-secondary-container:#b1c1d2;
---md-tertiary:#d9d6ff;
---md-tertiary-container:#cac7f8;
---md-on-tertiary-container:#404068;
---md-surface:#0c0e11;
---md-surface-low:#101418;
---md-surface-container:#151a1f;
---md-surface-high:#1b2025;
---md-surface-highest:#20262d;
---md-on-surface:#e0e6ee;
---md-on-surface-variant:#a6acb4;
---md-outline:#70767d;
---md-outline-variant:#42484f;
-/* ---- Material 3 の形・状態・動き ---- */
---md-shape-xs:4px;
---md-shape-s:8px;
---md-shape-m:12px;
---md-shape-l:16px;
---md-shape-xl:28px;
---md-shape-full:9999px;
---md-hover:.08;
---md-focus:.12;
---md-pressed:.12;
---md-emphasized:cubic-bezier(.2,0,0,1);
---md-emphasized-decelerate:cubic-bezier(.05,.7,.1,1);
---md-spring:linear(0,.012,.048 2.6%,.18 5.6%,.5 11%,.74 16%,.9 21%,.99 26%,1.03 31%,1.042 36%,1.036 42%,1.016 52%,1.002 64%,.997 78%,1);
-/* ---- Fluent 2 の影・角・フォーカス・動き（ダーク） ---- */
---f-shadow2:0 0 2px rgba(0,0,0,.24),0 1px 2px rgba(0,0,0,.28);
---f-shadow4:0 0 2px rgba(0,0,0,.24),0 2px 4px rgba(0,0,0,.28);
---f-shadow8:0 0 2px rgba(0,0,0,.24),0 4px 8px rgba(0,0,0,.28);
---f-shadow16:0 0 2px rgba(0,0,0,.24),0 8px 16px rgba(0,0,0,.28);
---f-shadow28:0 0 8px rgba(0,0,0,.24),0 14px 28px rgba(0,0,0,.28);
---f-shadow64:0 0 8px rgba(0,0,0,.24),0 32px 64px rgba(0,0,0,.28);
---f-radius-m:4px;
---f-radius-l:6px;
---f-radius-xl:8px;
---f-focus-inner:#000000;
---f-focus-outer:#ffffff;
---f-stroke-card:rgb(255 255 255 / .07);
---f-layer:rgb(58 58 58 / .3);
---f-decelerate-max:cubic-bezier(.1,.9,.2,1);
---f-easy-ease:cubic-bezier(.33,0,.67,1);
+/* ---- トーン: Material 3 の色の役割（ダーク） ---- */
+--md-primary:#9accfa;
+--md-on-primary:#003352;
+--md-primary-container:#094a72;
+--md-on-primary-container:#cde5ff;
+--md-secondary-container:#394857;
+--md-on-secondary-container:#d4e4f6;
+--md-tertiary-container:#4f4061;
+--md-on-tertiary-container:#eddcff;
+--md-surface:#101418;
+--md-surface-low:#181c20;
+--md-surface-container:#1c2024;
+--md-surface-high:#272a2e;
+--md-surface-highest:#313539;
+--md-on-surface:#e0e2e8;
+--md-on-surface-variant:#c2c7cf;
+--md-outline:#8c9198;
+--md-outline-variant:#42474e;
+/* M3 の状態と動き */
+--md-hover:8%;
+--md-pressed:12%;
+--md-standard:cubic-bezier(.2,0,0,1);
+--md-decelerate:cubic-bezier(.05,.7,.1,1);
+/* ---- 素材: Fluent 2 の影（ダーク）と動き ---- */
+--f-shadow2:0 0 2px rgb(0 0 0 / .24),0 1px 2px rgb(0 0 0 / .28);
+--f-shadow4:0 0 2px rgb(0 0 0 / .24),0 2px 4px rgb(0 0 0 / .28);
+--f-shadow8:0 0 2px rgb(0 0 0 / .24),0 4px 8px rgb(0 0 0 / .28);
+--f-shadow16:0 0 2px rgb(0 0 0 / .24),0 8px 16px rgb(0 0 0 / .28);
+--f-shadow28:0 0 8px rgb(0 0 0 / .24),0 14px 28px rgb(0 0 0 / .28);
 --f-fast:150ms;
 --f-normal:200ms;
 --f-slow:300ms;
-/* ---- Mica（背景の素材） ---- */
---mica-tint:rgb(12 14 17 / .86);
---mica-glow:rgb(171 202 233 / .1);
-/* ---- Liquid Glass（ダークは、後ろを少し暗くして文字を読みやすく） ---- */
---glass-fill:rgb(22 26 31 / .42);
---glass-fill-active:rgb(255 255 255 / .12);
---glass-spec:rgb(255 255 255 / .38);
---glass-spec-low:rgb(255 255 255 / .1);
---glass-rim:rgb(255 255 255 / .12);
---glass-sheen:rgb(255 255 255 / .14);
---glass-filter:blur(14px) saturate(1.8) brightness(.82);
---glass-lens:url(#g-lens) blur(7px) saturate(1.8) brightness(.82);
---glass-shadow:0 10px 30px -10px rgb(0 0 0 / .6),0 2px 6px -2px rgb(0 0 0 / .35);
-/* ---- 文字: 見出しの英字は Roboto Flex、本文はその端末の文字（Windows: Segoe UI Variable・Apple: SF・Android: Roboto）、日本語は Noto Sans JP ---- */
---font:'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,Roboto,'Noto Sans JP',sans-serif;
---display:'Roboto Flex','Noto Sans JP',system-ui,sans-serif;
---mono:'Roboto Mono','Cascadia Mono',ui-monospace,SFMono-Regular,Menlo,monospace
+--f-ease:cubic-bezier(.33,0,.67,1);
+--f-decelerate:cubic-bezier(.1,.9,.2,1);
+/* ---- ガラス: しずくのバネ ---- */
+--spring:linear(0,.012,.048 2.6%,.18 5.6%,.5 11%,.74 16%,.9 21%,.99 26%,1.03 31%,1.042 36%,1.036 42%,1.016 52%,1.002 64%,.997 78%,1);
+/* ---- 角: M3 の段階を、ガラスの同心の考え方でそろえる（外の丸み = 内の丸み + すき間） ---- */
+--r-tile:12px;
+--r-inner:16px;
+--r-pane:24px;
+--r-hero:36px;
+--r-full:9999px;
+--corner:superellipse(1.5);
+/* ---- Prism の材料（ダーク） ---- */
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--mica-tint:rgb(16 20 24 / .84);
+--mica-light:rgb(154 204 250 / .2);
+--mica-light-2:rgb(210 191 231 / .13);
+--mica-light-3:rgb(184 200 218 / .08);
+--pane:rgb(28 32 36 / .66);
+--pane-sheen:rgb(255 255 255 / .035);
+--edge:rgb(255 255 255 / .075);
+--edge-shade:rgb(0 0 0 / .34);
+--spec:rgb(255 255 255 / .13);
+--glass:rgb(39 42 46 / .38);
+--glass-sheen:rgb(255 255 255 / .1);
+--glass-spec:rgb(255 255 255 / .3);
+--glass-filter:blur(16px) saturate(1.8) brightness(.86);
+--glass-lens:url(#g-lens) blur(8px) saturate(1.8) brightness(.86);
+--drop:rgb(57 72 87 / .78);
+--drop-sheen:rgb(255 255 255 / .1);
+--accent:var(--md-primary);
+--glint:color-mix(in oklab,var(--md-primary) 55%,#fff);
+--focus:#ffffff;
+/* ---- 文字: その端末の文字（Windows: Segoe UI Variable・Apple: SF・ほか: Roboto）と、日本語の Noto Sans JP ---- */
+--font:'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,'Noto Sans JP',sans-serif;
+--font-display:'Segoe UI Variable Display','Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Display',Roboto,'Noto Sans JP',sans-serif;
+--mono:'Cascadia Mono',ui-monospace,'SF Mono','Roboto Mono',Menlo,monospace
 }
 :root[data-theme="light"]{
 color-scheme:light;
---md-primary:#386386;
---md-on-primary:#f6f9ff;
---md-primary-container:#acd6ff;
---md-on-primary-container:#1c4b6d;
+--md-primary:#2d628b;
+--md-on-primary:#ffffff;
+--md-primary-container:#cde5ff;
+--md-on-primary-container:#094a72;
 --md-secondary-container:#d4e4f6;
---md-on-secondary-container:#445362;
---md-tertiary:#5c5b85;
---md-tertiary-container:#cac7f8;
---md-on-tertiary-container:#404068;
---md-surface:#f8f9fe;
+--md-on-secondary-container:#394857;
+--md-tertiary-container:#eddcff;
+--md-on-tertiary-container:#4f4061;
+--md-surface:#f7f9ff;
 --md-surface-low:#f1f4f9;
---md-surface-container:#eaeef5;
---md-surface-high:#e4e8f0;
---md-surface-highest:#dde3eb;
---md-on-surface:#2d333a;
---md-on-surface-variant:#5a6067;
---md-outline:#757b83;
---md-outline-variant:#adb2ba;
---f-shadow2:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);
---f-shadow4:0 0 2px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.14);
---f-shadow8:0 0 2px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.14);
---f-shadow16:0 0 2px rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.14);
---f-shadow28:0 0 8px rgba(0,0,0,.12),0 14px 28px rgba(0,0,0,.14);
---f-shadow64:0 0 8px rgba(0,0,0,.12),0 32px 64px rgba(0,0,0,.14);
---f-focus-inner:#ffffff;
---f-focus-outer:#000000;
---f-stroke-card:rgb(0 0 0 / .06);
---f-layer:rgb(255 255 255 / .5);
---mica-tint:rgb(248 249 254 / .93);
---mica-glow:rgb(56 99 134 / .1);
---glass-fill:rgb(255 255 255 / .74);
---glass-fill-active:rgb(255 255 255 / .75);
---glass-spec:rgb(255 255 255 / .95);
---glass-spec-low:rgb(255 255 255 / .4);
---glass-rim:rgb(0 0 0 / .08);
---glass-sheen:rgb(255 255 255 / .5);
---glass-filter:blur(14px) saturate(1.8) brightness(1.3);
---glass-lens:url(#g-lens) blur(7px) saturate(1.8) brightness(1.3);
---glass-shadow:0 10px 30px -12px rgb(30 40 60 / .28),0 2px 6px -2px rgb(30 40 60 / .14)
+--md-surface-container:#ebeef3;
+--md-surface-high:#e6e8ee;
+--md-surface-highest:#e0e2e8;
+--md-on-surface:#181c20;
+--md-on-surface-variant:#42474e;
+--md-outline:#72787e;
+--md-outline-variant:#c2c7cf;
+--f-shadow2:0 0 2px rgb(0 0 0 / .12),0 1px 2px rgb(0 0 0 / .14);
+--f-shadow4:0 0 2px rgb(0 0 0 / .12),0 2px 4px rgb(0 0 0 / .14);
+--f-shadow8:0 0 2px rgb(0 0 0 / .12),0 4px 8px rgb(0 0 0 / .14);
+--f-shadow16:0 0 2px rgb(0 0 0 / .12),0 8px 16px rgb(0 0 0 / .14);
+--f-shadow28:0 0 8px rgb(0 0 0 / .12),0 14px 28px rgb(0 0 0 / .14);
+--mica-tint:rgb(247 249 255 / .9);
+--mica-light:rgb(45 98 139 / .14);
+--mica-light-2:rgb(103 88 122 / .1);
+--mica-light-3:rgb(81 96 111 / .07);
+--pane:rgb(255 255 255 / .64);
+--pane-sheen:rgb(255 255 255 / .5);
+--edge:rgb(0 0 0 / .07);
+--edge-shade:rgb(0 0 0 / .07);
+--spec:rgb(255 255 255 / .95);
+--glass:rgb(255 255 255 / .52);
+--glass-sheen:rgb(255 255 255 / .55);
+--glass-spec:rgb(255 255 255 / 1);
+--glass-filter:blur(16px) saturate(1.8) brightness(1.12);
+--glass-lens:url(#g-lens) blur(8px) saturate(1.8) brightness(1.12);
+--drop:rgb(212 228 246 / .88);
+--drop-sheen:rgb(255 255 255 / .55);
+--glint:color-mix(in oklab,var(--md-primary) 70%,transparent);
+--focus:#000000
 }
 
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;min-height:100vh;background:var(--md-surface);color:var(--md-on-surface);font:400 16px/1.75 var(--font);letter-spacing:.005em;-webkit-font-smoothing:antialiased;transition:background-color var(--f-slow) var(--f-easy-ease),color var(--f-slow) var(--f-easy-ease)}
+/* 本文: M3 の body-large（16px）。日本語のために行間は広め */
+body{margin:0;min-height:100vh;background:var(--md-surface);color:var(--md-on-surface);font:400 16px/1.7 var(--font);-webkit-font-smoothing:antialiased;transition:background-color var(--f-slow) var(--f-ease),color var(--f-slow) var(--f-ease)}
 img{display:block;max-width:100%}
 a{color:inherit}
 h1,h2,h3,p,dl,dd,ul,ol{margin:0}
@@ -136,151 +143,155 @@ ul,ol{padding:0;list-style:none}
 .g-defs{position:absolute;width:0;height:0;overflow:hidden}
 .g-ico{width:20px;height:20px;flex:0 0 auto;fill:currentColor}
 .g-wrap{width:min(1120px,100% - 40px);margin-inline:auto}
-.g-label{color:var(--md-on-surface-variant);font:500 11px/1.45 var(--mono);letter-spacing:.12em;text-transform:uppercase}
-/* フォーカス: Fluent の二重線（内側1px・外側2px） */
-:focus-visible{outline:2px solid var(--f-focus-outer);outline-offset:1px;box-shadow:0 0 0 1px var(--f-focus-inner)}
-.g-skip{position:fixed;left:16px;top:-80px;z-index:60;padding:10px 20px;background:var(--md-primary);color:var(--md-on-primary);border-radius:var(--md-shape-full);font-weight:600;text-decoration:none}
+/* 小さな見出し: M3 の label-small を、Apple の設定アプリのように大文字で */
+.g-label{color:var(--md-on-surface-variant);font:600 11px/16px var(--font);letter-spacing:.09em;text-transform:uppercase}
+/* フォーカス: Fluent の二重の輪（外側2px・内側は1pxのすき間）。外側はいちばん見やすい色 */
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.g-skip{position:fixed;left:16px;top:-80px;z-index:60;padding:10px 20px;background:var(--md-primary);color:var(--md-on-primary);border-radius:var(--r-full);font-weight:600;text-decoration:none}
 .g-skip:focus{top:16px}
 
-/* ===== 背景: Fluent の Mica。ヘッダー画像を壁紙のようにぼかし、面の色と、M3 の色の光を重ねる ===== */
+/* ===== 土台: Mica。ヘッダー画像を壁紙のようにぼかし、M3 の面の色と、トーンの光を重ねる ===== */
 .g-mica{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .g-mica::before{content:'';position:absolute;inset:-20%;background:url(/assets/gadget/banner.webp) 70% 30% / cover;filter:blur(80px) saturate(1.5)}
-.g-mica::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 55% at 88% -5%,var(--mica-glow),transparent 70%),radial-gradient(55% 45% at 0% 100%,var(--mica-glow),transparent 70%),var(--mica-tint)}
+.g-mica::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 55% at 90% -5%,var(--mica-light),transparent 70%),radial-gradient(60% 50% at 0% 100%,var(--mica-light-2),transparent 70%),radial-gradient(45% 40% at 8% 35%,var(--mica-light-3),transparent 70%),var(--mica-tint)}
 
-/* ===== Liquid Glass: 操作の層だけ（ツールバー・タブバー・切り替え）。ふちの光と、上から差す光 ===== */
-.g-glass{position:relative;isolation:isolate;background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 -1px 0 var(--glass-spec-low),inset 0 0 0 1px var(--glass-rim),var(--glass-shadow)}
-.g-glass::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(160deg,var(--glass-sheen),transparent 38%,transparent 70%,color-mix(in srgb,var(--glass-sheen) 40%,transparent));pointer-events:none}
-/* ヘッダー画像（暗い写真）の上にあるときは、ライトでも暗いガラスと明るい文字にする（ガラスは後ろの内容に合わせて変わる） */
-:root.g-over-media .g-top{--glass-fill:rgb(22 26 31 / .42);--glass-fill-active:rgb(255 255 255 / .14);--glass-spec:rgb(255 255 255 / .38);--glass-spec-low:rgb(255 255 255 / .1);--glass-rim:rgb(255 255 255 / .14);--glass-sheen:rgb(255 255 255 / .14);--glass-filter:blur(14px) saturate(1.8) brightness(.82);--glass-lens:url(#g-lens) blur(7px) saturate(1.8) brightness(.82);--glass-shadow:0 10px 30px -10px rgb(0 0 0 / .6),0 2px 6px -2px rgb(0 0 0 / .35);--md-on-surface:#e0e6ee;--md-on-surface-variant:#c2c7cf;--f-focus-inner:#000000;--f-focus-outer:#ffffff;color:#e0e6ee}
+/* ===== 3つの材料でできた面 =====
+   板（内容のカード）: 透けた M3 の面 + Acrylic の粒 + 上のふちの光 + Fluent の縁（下は少し暗い）と影。
+   後ろは Mica（もうぼけている）なので、板そのものはぼかさない（軽い） */
+:is(.g-card,.g-links,.g-note,.g-next,.g-repos){position:relative;isolation:isolate;border-radius:var(--r-pane);corner-shape:var(--corner);background:var(--grain),linear-gradient(180deg,var(--pane-sheen),transparent 140px),var(--pane);box-shadow:inset 0 1px 0 var(--spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow4)}
+/* ガラス（上に浮かぶ操作）: もっと透けて、後ろをぼかす。光る線は強め、影は Fluent の1段上 */
+.g-glass{position:relative;isolation:isolate;background:var(--grain),linear-gradient(170deg,var(--glass-sheen),transparent 48%),var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow8)}
 /* Chromium 系では、ふちで後ろの景色が曲がるレンズを足す */
 .g-lens .g-glass{-webkit-backdrop-filter:var(--glass-lens);backdrop-filter:var(--glass-lens)}
+/* ヘッダー画像（暗い写真）の上にあるときは、ライトでも暗いガラスと明るい文字にする（ガラスは後ろに合わせて変わる） */
+:root.g-over-media .g-top{--glass:rgb(39 42 46 / .38);--glass-sheen:rgb(255 255 255 / .1);--glass-spec:rgb(255 255 255 / .3);--edge:rgb(255 255 255 / .1);--edge-shade:rgb(0 0 0 / .34);--glass-filter:blur(16px) saturate(1.8) brightness(.86);--glass-lens:url(#g-lens) blur(8px) saturate(1.8) brightness(.86);--drop:rgb(57 72 87 / .78);--drop-sheen:rgb(255 255 255 / .1);--md-on-secondary-container:#d4e4f6;--accent:#9accfa;--glint:#cfe6fd;--md-on-surface:#e0e2e8;--md-on-surface-variant:#c2c7cf;--f-shadow8:0 0 2px rgb(0 0 0 / .24),0 4px 8px rgb(0 0 0 / .28);--focus:#ffffff;color:#e0e2e8}
+/* しずく（選んでいるもの）: M3 の secondary container のガラスに、Fluent のアクセントの線（下のまんなか） */
+.g-nav a[aria-current="true"],.g-tabs::before,.g-tabbar a[aria-current="true"] .g-tab-icon{background:radial-gradient(closest-side,var(--accent) 92%,transparent) 50% calc(100% - 3px) / 16px 3px no-repeat,linear-gradient(180deg,var(--drop-sheen),transparent 60%),var(--drop);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--edge),var(--f-shadow2)}
 
-/* スクロールエッジ: バーの下に来た内容を、上（スマホは下も）でぼかして薄くする */
-.g-edge{position:fixed;left:0;right:0;z-index:15;height:92px;pointer-events:none;opacity:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity var(--f-slow) var(--f-easy-ease)}
-.g-edge-top{top:0;background:linear-gradient(color-mix(in srgb,var(--md-surface) 70%,transparent),transparent);-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
-.g-edge-bottom{bottom:0;display:none;background:linear-gradient(transparent,color-mix(in srgb,var(--md-surface) 70%,transparent));-webkit-mask:linear-gradient(transparent,#000 65%);mask:linear-gradient(transparent,#000 65%)}
+/* スクロールの端: バーの下に来た内容を、上（スマホは下も）でぼかして薄くする */
+.g-edge{position:fixed;left:0;right:0;z-index:15;height:92px;pointer-events:none;opacity:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity var(--f-slow) var(--f-ease)}
+.g-edge-top{top:0;background:linear-gradient(color-mix(in oklab,var(--md-surface) 70%,transparent),transparent);-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
+.g-edge-bottom{bottom:0;display:none;background:linear-gradient(transparent,color-mix(in oklab,var(--md-surface) 70%,transparent));-webkit-mask:linear-gradient(transparent,#000 65%);mask:linear-gradient(transparent,#000 65%)}
 .g-scrolled .g-edge{opacity:1}
 
-/* ===== M3 の状態レイヤー（ホバー8%・フォーカス12%・押下12%）と、押した場所から広がる波紋 ===== */
+/* ===== 光: M3 の状態レイヤーが、カーソル（指）の場所から光る。ふちもその場所だけ光る =====
+   --gx / --gy は gadget.js がカーソルの位置から入れる。押すと M3 の 12% と波紋 */
 :is(.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand){position:relative;isolation:isolate;overflow:hidden;-webkit-tap-highlight-color:transparent}
-:is(.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:currentColor;opacity:0;pointer-events:none;transition:opacity var(--f-fast) linear}
-:is(.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand):hover::before{opacity:var(--md-hover)}
-:is(.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand):is(:focus-visible,:active)::before{opacity:var(--md-pressed)}
-.g-ripple{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.12;pointer-events:none;scale:0;animation:gRipple .55s var(--md-emphasized-decelerate) forwards}
+:is(.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand)::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;corner-shape:inherit;background:radial-gradient(180px circle at var(--gx,50%) var(--gy,50%),color-mix(in oklab,currentColor 9%,transparent),transparent),color-mix(in oklab,currentColor var(--md-hover),transparent);opacity:0;pointer-events:none;transition:opacity var(--f-fast) linear}
+:is(.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand):hover::before{opacity:1}
+:is(.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand):is(:focus-visible,:active)::before{opacity:1;background:color-mix(in oklab,currentColor var(--md-pressed),transparent)}
+/* ふちの光（Fluent の Reveal のように、カーソルの近くの縁だけ明るく） */
+:is(.g-card,.g-links,.g-note,.g-next:not(.is-soon),.g-repos,.g-glass,.g-btn,.g-meta div)::after{content:'';position:absolute;inset:0;z-index:2;padding:1px;border-radius:inherit;corner-shape:inherit;background:radial-gradient(150px circle at var(--gx,50%) var(--gy,50%),var(--glint),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;pointer-events:none;transition:opacity var(--f-normal) var(--f-ease)}
+@media(hover:hover){
+:is(.g-card,.g-links,.g-note,.g-next:not(.is-soon),.g-repos,.g-glass,.g-btn,.g-meta div):hover::after{opacity:1}
+}
+.g-ripple{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.12;pointer-events:none;scale:0;animation:gRipple .55s var(--md-decelerate) forwards}
 .g-ripple.is-out{opacity:0;transition:opacity .3s linear}
 @keyframes gRipple{to{scale:1}}
 
-/* ===== 上のツールバー（Liquid Glass）: 名前・ページ内の移動・ダーク/ライトを、別々のガラスにまとめる ===== */
+/* ===== 上のバー: 名前・ページ内の移動・ダーク/ライトを、別々のガラスに ===== */
 .g-top{position:sticky;top:-12px;z-index:20;margin-bottom:-72px;padding-top:24px;pointer-events:none}
 .g-top-inner{display:flex;align-items:center;gap:8px;height:48px;padding-inline:12px}
 .g-top-inner>*{pointer-events:auto}
-.g-brand{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border-radius:var(--md-shape-full);font-weight:600;text-decoration:none;white-space:nowrap}
+.g-brand{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border-radius:var(--r-full);font:600 15px/1 var(--font);text-decoration:none;white-space:nowrap;transition:scale .5s var(--spring)}
 .g-brand img{width:32px;height:32px;border-radius:50%}
 .g-brand-sub{color:var(--md-on-surface-variant);font:400 13px/1 var(--mono)}
-.g-nav{display:flex;gap:2px;margin-left:auto;padding:4px;border-radius:var(--md-shape-full)}
-.g-nav a{display:grid;place-items:center;height:40px;padding:0 16px;border-radius:var(--md-shape-full);color:var(--md-on-surface-variant);font-size:14px;font-weight:600;text-decoration:none;transition:color var(--f-normal) var(--f-easy-ease),background-color var(--f-normal) var(--f-easy-ease),box-shadow var(--f-normal) var(--f-easy-ease)}
+.g-nav{display:flex;gap:2px;margin-left:auto;padding:4px;border-radius:var(--r-full)}
+/* M3 の label-large（14px） */
+.g-nav a{display:grid;place-items:center;height:40px;padding:0 16px;border-radius:var(--r-full);color:var(--md-on-surface-variant);font:600 14px/20px var(--font);letter-spacing:.01em;text-decoration:none;transition:color var(--f-normal) var(--f-ease)}
 .g-nav a:hover{color:var(--md-on-surface)}
-/* 今いる場所: ガラスの中の、もう1枚明るいガラス */
-.g-nav a[aria-current="true"]{color:var(--md-on-surface);background:var(--glass-fill-active);box-shadow:inset 0 1px 0 var(--glass-spec-low),inset 0 0 0 1px var(--glass-rim)}
-.g-icon-btn{display:grid;place-items:center;flex:0 0 auto;width:48px;height:48px;padding:0;border:0;border-radius:var(--md-shape-full);color:var(--md-on-surface);cursor:pointer;transition:border-radius .45s var(--md-spring),scale .45s var(--md-spring)}
-.g-icon-btn:active{scale:.94}
+.g-nav a[aria-current="true"]{color:var(--md-on-secondary-container)}
+.g-icon-btn{display:grid;place-items:center;flex:0 0 auto;width:48px;height:48px;padding:0;border:0;border-radius:var(--r-full);color:var(--md-on-surface);cursor:pointer;transition:scale .5s var(--spring)}
+/* 押すと、ガラスが少しふくらむ */
+:is(.g-icon-btn,.g-brand):active{scale:1.06}
 .g-theme-sun,.g-theme-moon{display:grid}
 .g-theme-sun .g-ico,.g-theme-moon .g-ico{width:22px;height:22px}
 :root[data-theme="dark"] .g-theme-moon,:root[data-theme="light"] .g-theme-sun{display:none}
 
-/* ===== スマホの下のタブバー（Liquid Glass）。選んでいる場所は Fluent の塗りのアイコン ===== */
+/* ===== スマホの下のタブバー（PC では出さない） ===== */
 .g-tabbar{display:none}
 .g-ico-filled{display:none}
 .g-tabbar a[aria-current="true"] .g-ico-filled{display:block}
 .g-tabbar a[aria-current="true"] .g-ico-regular{display:none}
 
-/* ===== 最初の画面: ヘッダー画像（角は、ツールバーと同心）・M3 Expressive の形のアイコン・チップ・ボタン ===== */
+/* ===== 最初の画面 ===== */
 .g-hero{padding-top:12px}
-.g-banner{position:relative;overflow:hidden;aspect-ratio:3 / 1;border-radius:36px;background:#08090a;box-shadow:var(--f-shadow8)}
+/* ヘッダー画像: 角はバーのガラスと同心（バーの高さの半分 24px + すき間 12px） */
+.g-banner{position:relative;overflow:hidden;aspect-ratio:3 / 1;border-radius:var(--r-hero);corner-shape:var(--corner);background:#08090a;box-shadow:var(--f-shadow16)}
 .g-banner img{width:100%;height:100%;object-fit:cover}
-.g-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgb(8 9 10 / .25),transparent 35%,transparent 55%,rgb(8 9 10 / .5))}
+.g-banner::after{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;background:linear-gradient(180deg,rgb(8 9 10 / .25),transparent 35%,transparent 55%,rgb(8 9 10 / .5));box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),inset 0 0 0 1px rgb(255 255 255 / .07)}
 .g-hero-body{display:grid;justify-items:start;gap:10px;padding:0 clamp(12px,3vw,40px)}
-/* アイコン: ふだんは円、カーソルを当てると M3 Expressive のクッキーの形に（形の点の数が同じなので、なめらかに変わる）。
-   外のわく（面の色）と写真を、同じ形で重ねる */
-.g-avatar-wrap{position:relative;z-index:1;display:block;width:clamp(104px,13vw,140px);aspect-ratio:1;margin-top:calc(clamp(104px,13vw,140px) / -2);padding:6px;background:var(--md-surface);clip-path:var(--shape-circle);transition:clip-path .6s var(--md-spring),rotate .6s var(--md-spring)}
-.g-avatar{width:100%;height:100%;object-fit:cover;clip-path:var(--shape-circle);transition:clip-path .6s var(--md-spring)}
-.g-avatar-wrap:hover{clip-path:var(--shape-cookie12);rotate:-8deg}
-.g-avatar-wrap:hover .g-avatar{clip-path:var(--shape-cookie12)}
-.g-handle{margin-top:4px;color:var(--md-primary);font:500 14px/1.4 var(--mono)}
-.g-name{font:900 clamp(2.3rem,5.6vw,3.75rem)/1.12 var(--display);letter-spacing:-.02em}
-.g-bio{max-width:36em;color:var(--md-on-surface-variant);font-size:clamp(1rem,1.8vw,1.15rem)}
-/* 情報: M3 のチップ（角8px）に、Fluent のアイコン */
+/* アイコン: 円（3つとも人の写真は円）。まわりはガラスの輪で、ヘッダー画像と背景の境目をまたぐ */
+.g-avatar-wrap{position:relative;z-index:1;display:block;width:clamp(104px,13vw,140px);aspect-ratio:1;margin-top:calc(clamp(104px,13vw,140px) / -2);padding:6px;border-radius:50%;background:var(--grain),linear-gradient(170deg,var(--glass-sheen),transparent 50%),var(--glass);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow16)}
+.g-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--edge)}
+.g-handle{margin-top:4px;color:var(--md-primary);font:500 14px/20px var(--mono)}
+/* 名前: M3 の display-medium の大きさに、Fluent と Apple の見出しの太さ（semibold） */
+.g-name{font:600 clamp(2.25rem,4.8vw,2.8125rem)/1.2 var(--font-display);letter-spacing:-.005em}
+.g-bio{max-width:36em;color:var(--md-on-surface-variant);font-size:clamp(1rem,1.8vw,1.125rem)}
+/* 情報: 小さな板（M3 の角12px） */
 .g-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.g-meta div{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:8px 16px 8px 12px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-s);background:color-mix(in srgb,var(--md-surface-container) 70%,transparent)}
+.g-meta div{position:relative;isolation:isolate;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:8px 16px 8px 12px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--grain),linear-gradient(180deg,var(--pane-sheen),transparent),var(--pane);box-shadow:inset 0 1px 0 var(--spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow2)}
 .g-meta .g-ico{grid-row:1 / 3;color:var(--md-primary)}
-.g-meta dt{color:var(--md-on-surface-variant);font:500 10px/1.4 var(--mono);letter-spacing:.12em}
+.g-meta dt{color:var(--md-on-surface-variant);font:600 10px/1.4 var(--font);letter-spacing:.09em}
 .g-meta dd{font-weight:600;line-height:1.35}
-/* ボタン: M3 の塗り（primary）とトーン（secondary container）。押すと角が締まる（M3 Expressive の形の変化） */
+/* ボタン: M3 の塗りのボタンとトーンのボタンを、ガラスのしずくのように（上のふちの光・下のふちの影） */
 .g-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.g-btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:var(--md-shape-full);font-size:15px;font-weight:600;text-decoration:none;transition:border-radius .5s var(--md-spring),box-shadow var(--f-normal) var(--f-easy-ease)}
-.g-btn:active{border-radius:var(--md-shape-m)}
-.g-btn-primary{background:var(--md-primary);color:var(--md-on-primary);box-shadow:var(--f-shadow2)}
-.g-btn-primary:hover{box-shadow:var(--f-shadow8)}
-.g-btn-tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
-.g-btn .g-ico{transition:translate .35s var(--md-spring)}
+.g-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 24px;border-radius:var(--r-full);font:600 14px/20px var(--font);letter-spacing:.01em;text-decoration:none;transition:box-shadow var(--f-normal) var(--f-ease),scale .5s var(--spring)}
+.g-btn:active{scale:1.03}
+.g-btn-primary{--glint:rgb(255 255 255 / .9);background:linear-gradient(180deg,rgb(255 255 255 / .22),transparent 60%),var(--md-primary);color:var(--md-on-primary);box-shadow:inset 0 1px 0 rgb(255 255 255 / .45),inset 0 0 0 1px rgb(0 0 0 / .06),inset 0 -1px 0 rgb(0 0 0 / .2),var(--f-shadow4)}
+.g-btn-primary:hover{box-shadow:inset 0 1px 0 rgb(255 255 255 / .45),inset 0 0 0 1px rgb(0 0 0 / .06),inset 0 -1px 0 rgb(0 0 0 / .2),var(--f-shadow8)}
+.g-btn-tonal{background:var(--grain),linear-gradient(180deg,var(--drop-sheen),transparent 60%),var(--drop);color:var(--md-on-secondary-container);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow2)}
+.g-btn .g-ico{transition:translate .4s var(--spring)}
 .g-btn:hover .g-ico{translate:3px 0}
 
-/* ===== 各セクション: M3 Expressive の形に入った Fluent のアイコンと番号・Roboto Flex の見出し ===== */
+/* ===== 各セクション: トーンのガラスのタイル（M3 の角12px）に Fluent のアイコン。見出しは M3 の headline ===== */
 .g-content{outline:none}
 .g-section{padding-top:clamp(64px,9vw,104px)}
-.g-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:22px}
-.g-index{display:flex;align-items:center;gap:10px;color:var(--md-on-surface-variant);font:500 13px/1 var(--mono)}
-.g-index-shape{display:grid;place-items:center;width:48px;height:48px;background:var(--md-primary-container);color:var(--md-on-primary-container);clip-path:var(--shape-cookie9);transition:clip-path .6s var(--md-spring),rotate .6s var(--md-spring)}
-.g-section:nth-of-type(2) .g-index-shape{clip-path:var(--shape-clover4)}
-.g-section:nth-of-type(3) .g-index-shape{clip-path:var(--shape-flower)}
-.g-section:nth-of-type(4) .g-index-shape{clip-path:var(--shape-cookie6)}
-.g-section:nth-of-type(5) .g-index-shape{clip-path:var(--shape-burst)}
-.g-head:hover .g-index-shape{clip-path:var(--shape-circle);rotate:20deg}
-.g-index-shape .g-ico{width:22px;height:22px}
-.g-head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font:800 clamp(1.75rem,3.4vw,2.35rem)/1.15 var(--display);font-stretch:118%;letter-spacing:-.015em}
-.g-head h2 small{color:var(--md-on-surface-variant);font:500 14px/1.5 var(--font);letter-spacing:0}
+.g-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:22px}
+.g-index{display:flex;align-items:center;gap:12px;color:var(--md-on-surface-variant);font:500 13px/1 var(--mono)}
+.g-index-tile{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-tile);corner-shape:var(--corner);background:linear-gradient(165deg,var(--drop-sheen),transparent 60%),color-mix(in oklab,var(--md-primary-container) 86%,transparent);color:var(--md-on-primary-container);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow4)}
+.g-index-tile .g-ico{width:22px;height:22px}
+.g-head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font:600 clamp(1.5rem,3vw,1.75rem)/1.3 var(--font-display);letter-spacing:-.005em}
+.g-head h2 small{color:var(--md-on-surface-variant);font:400 14px/20px var(--font);letter-spacing:.01em}
 .g-grid{display:grid;gap:16px}
 .g-grid-profile{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 .g-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* カード（内容の層）: M3 の面と角28px、Fluent の薄い線と影。Mica が少し透ける */
-.g-card{position:relative;padding:clamp(20px,2.4vw,28px);border:1px solid var(--f-stroke-card);border-radius:var(--md-shape-xl);background:color-mix(in srgb,var(--md-surface-container) 88%,transparent);box-shadow:var(--f-shadow4);transition:background-color var(--f-slow) var(--f-easy-ease)}
-.g-card h3{margin-top:4px;font-size:1.2rem;font-weight:700}
+.g-card{padding:clamp(20px,2.4vw,28px)}
+/* カードの見出し: M3 の title-large */
+.g-card h3{margin-top:4px;font:600 1.375rem/1.4 var(--font-display)}
 
 /* プロフィール */
 .g-about{display:grid;align-content:start;gap:12px}
 .g-about-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:1.5rem!important}
 .g-about-name span{color:var(--md-on-surface-variant);font:500 14px/1 var(--mono)}
 .g-about-desc{font-size:1.05rem}
-/* タグ: M3 のチップ */
+/* タグ: M3 のチップ（角8px・高さ32px）を、小さな板に */
 .g-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.g-tags li{display:grid;place-items:center;height:32px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-s);color:var(--md-on-surface-variant);font-size:14px;font-weight:500}
-/* ひとこと: M3 の primary container に、M3 Expressive の形を大きく */
-.g-quote{display:grid;align-content:space-between;gap:18px;overflow:hidden;border-color:transparent;background:var(--md-primary-container);color:var(--md-on-primary-container)}
-.g-quote::after{content:'';position:absolute;right:-48px;bottom:-56px;width:200px;aspect-ratio:1;background:var(--md-on-primary-container);opacity:.1;clip-path:var(--shape-cookie12);pointer-events:none}
-@media(prefers-reduced-motion:no-preference){.g-quote::after{animation:gSpin 40s linear infinite}}
-@keyframes gSpin{to{rotate:360deg}}
-.g-quote .g-label,.g-quote-sub{color:color-mix(in srgb,var(--md-on-primary-container) 82%,var(--md-primary-container))}
-.g-quote-text{position:relative;z-index:1;font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.g-tags li{display:grid;place-items:center;height:32px;padding:0 14px;border-radius:8px;corner-shape:var(--corner);background:color-mix(in oklab,var(--md-surface-highest) 50%,transparent);box-shadow:inset 0 1px 0 var(--spec),inset 0 0 0 1px var(--edge);color:var(--md-on-surface-variant);font:500 14px/20px var(--font)}
+/* ひとこと: M3 の primary container の板。右上から光が差す */
+.g-quote{display:grid;align-content:space-between;gap:18px;overflow:hidden;background:var(--grain),radial-gradient(120% 90% at 100% 0%,var(--drop-sheen),transparent 60%),color-mix(in oklab,var(--md-primary-container) 88%,transparent);color:var(--md-on-primary-container)}
+.g-quote .g-label,.g-quote-sub{color:color-mix(in oklab,var(--md-on-primary-container) 82%,var(--md-primary-container))}
+.g-quote-text{font:600 clamp(1.3rem,2.4vw,1.6rem)/1.4 var(--font-display)}
 .g-quote-sub{font-size:14px}
 
 /* スペック表: Fluent の表のように、細い線で区切る */
 .g-spec-list{margin-top:14px}
-.g-spec-list div{display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr);gap:16px;padding:11px 4px;border-top:1px solid color-mix(in srgb,var(--md-outline-variant) 70%,transparent)}
-.g-spec-list dt{color:var(--md-on-surface-variant);font:500 12px/1.9 var(--mono);letter-spacing:.06em}
+.g-spec-list div{display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr);gap:16px;padding:11px 4px;border-top:1px solid color-mix(in oklab,var(--md-outline-variant) 70%,transparent)}
+.g-spec-list dt{color:var(--md-on-surface-variant);font:500 12px/1.9 var(--mono);letter-spacing:.04em}
 .g-spec-list dd{font-weight:500;overflow-wrap:anywhere}
-/* この端末: Fluent の小さなカード（角8px）を並べる */
+/* この端末: 板の中の小さなタイル */
 .g-device{margin-top:16px}
 .g-device-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}
 .g-note-text{color:var(--md-on-surface-variant);font-size:13px}
 .g-device-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:16px}
-.g-device-list div{display:grid;gap:2px;padding:12px 16px;border:1px solid var(--f-stroke-card);border-radius:var(--f-radius-xl);background:var(--md-surface-high);box-shadow:var(--f-shadow2)}
-.g-device-list dt{color:var(--md-on-surface-variant);font:500 11px/1.5 var(--mono);letter-spacing:.08em}
+.g-device-list div{display:grid;gap:2px;padding:12px 16px;border-radius:var(--r-tile);corner-shape:var(--corner);background:color-mix(in oklab,var(--md-surface-highest) 45%,transparent);box-shadow:inset 0 1px 0 var(--spec),inset 0 0 0 1px var(--edge),var(--f-shadow2)}
+.g-device-list dt{color:var(--md-on-surface-variant);font:600 11px/1.5 var(--font);letter-spacing:.06em}
 .g-device-list dd{font-weight:600;overflow-wrap:anywhere}
 
-/* リンク: M3 のリスト（カードの中の行。角は、カードと同心） */
-.g-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;border:1px solid var(--f-stroke-card);border-radius:var(--md-shape-xl);background:color-mix(in srgb,var(--md-surface-container) 88%,transparent);box-shadow:var(--f-shadow4)}
-.g-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;height:100%;padding:14px 16px;border-radius:20px;text-decoration:none}
-.g-link-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--md-shape-m);background:var(--md-surface-highest)}
+/* リンク: 板の中の M3 のリスト。行の角は、板と同心（24 = 16 + すき間8） */
+.g-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px}
+.g-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;height:100%;padding:12px 16px 12px 12px;border-radius:var(--r-inner);corner-shape:var(--corner);text-decoration:none}
+.g-link-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-tile);corner-shape:var(--corner);background:color-mix(in oklab,var(--md-surface-highest) 60%,transparent);box-shadow:inset 0 1px 0 var(--spec),inset 0 0 0 1px var(--edge)}
 .g-link-icon img{width:22px;height:22px;object-fit:contain}
 :root[data-theme="dark"] .g-link-icon img:is([src$="/x.svg"],[src$="/github.svg"],[src$="/vrchat.svg"]){filter:invert(1)}
 /* 数が奇数のときは、最後の行を横いっぱいに */
@@ -288,55 +299,52 @@ ul,ol{padding:0;list-style:none}
 .g-link-copy{display:grid;min-width:0}
 .g-link-copy strong{font-weight:600}
 .g-link-copy small,.g-next-copy small{overflow:hidden;color:var(--md-on-surface-variant);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
-.g-link-go,.g-next-go{color:var(--md-on-surface-variant);transition:translate .35s var(--md-spring),color var(--f-normal) var(--f-easy-ease)}
+.g-link-go,.g-next-go{color:var(--md-on-surface-variant);transition:translate .4s var(--spring),color var(--f-normal) var(--f-ease)}
 .g-link:hover .g-link-go{translate:2px -2px;color:var(--md-on-surface)}
 
-/* 更新: note と GitHub の切り替えは、Liquid Glass のセグメント（選んだほうへガラスが滑る） */
-.g-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:auto;padding:4px;border-radius:var(--md-shape-full)}
-.g-tabs::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--md-shape-full);background:var(--glass-fill-active);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--glass-rim),var(--f-shadow4);transition:translate .55s var(--md-spring)}
+/* 更新: note と GitHub の切り替え。ガラスの中を、しずくがバネで滑る */
+.g-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:auto;padding:4px;border-radius:var(--r-full)}
+.g-tabs::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-full);transition:translate .6s var(--spring)}
 .g-tabs:has(#repoTab[aria-selected="true"])::before{translate:100% 0}
-.g-tabs button{z-index:1;height:40px;padding:0 20px;border:0;border-radius:var(--md-shape-full);background:none;color:var(--md-on-surface-variant);font:600 14px/1 var(--font);cursor:pointer;transition:color var(--f-normal) var(--f-easy-ease)}
-.g-tabs button[aria-selected="true"]{color:var(--md-on-surface)}
+.g-tabs button{z-index:1;height:40px;padding:0 20px;border:0;border-radius:var(--r-full);background:none;color:var(--md-on-surface-variant);font:600 14px/20px var(--font);letter-spacing:.01em;cursor:pointer;transition:color var(--f-normal) var(--f-ease)}
+.g-tabs button[aria-selected="true"]{color:var(--md-on-secondary-container)}
 .g-notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-/* note: M3 のカード。写真は内側に余白をとり、角はカードと同心。カーソルを当てると Fluent の影で浮く */
-.g-note{display:grid;grid-template-rows:auto 1fr;padding:8px;border:1px solid var(--f-stroke-card);border-radius:var(--md-shape-xl);background:color-mix(in srgb,var(--md-surface-container) 88%,transparent);box-shadow:var(--f-shadow4);text-decoration:none;transition:box-shadow var(--f-normal) var(--f-decelerate-max),translate var(--f-slow) var(--f-decelerate-max)}
-.g-note:hover{box-shadow:var(--f-shadow16);translate:0 -2px}
-.g-note-media{display:block;aspect-ratio:16 / 9;overflow:hidden;border-radius:20px;background:var(--md-surface-high)}
-.g-note-media img{width:100%;height:100%;object-fit:cover;transition:scale .6s var(--md-emphasized-decelerate)}
+/* note: 板の中に写真（角は板と同心）。カーソルを当てると、Fluent の影で浮く */
+.g-note{display:grid;grid-template-rows:auto 1fr;padding:8px;text-decoration:none;transition:box-shadow var(--f-normal) var(--f-decelerate),translate var(--f-slow) var(--f-decelerate)}
+.g-note:hover{box-shadow:inset 0 1px 0 var(--spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow16);translate:0 -2px}
+.g-note-media{display:block;aspect-ratio:16 / 9;overflow:hidden;border-radius:var(--r-inner);corner-shape:var(--corner);background:var(--md-surface-high)}
+.g-note-media img{width:100%;height:100%;object-fit:cover;transition:scale .6s var(--md-decelerate)}
 .g-note:hover .g-note-media img{scale:1.04}
 .g-note-copy{display:grid;align-content:start;gap:6px;padding:12px 10px 10px}
 .g-note-copy time{color:var(--md-on-surface-variant);font:500 12px/1.4 var(--mono)}
 .g-note-copy strong{font-weight:600;line-height:1.5}
 .g-note-copy small{color:var(--md-primary);font-size:13px;font-weight:600}
 /* M3 のテキストボタン */
-.g-more{display:inline-flex;align-items:center;gap:6px;height:40px;margin-top:16px;padding:0 16px 0 12px;border-radius:var(--md-shape-full);color:var(--md-primary);font-weight:600;text-decoration:none}
-.g-more .g-ico{transition:translate .35s var(--md-spring)}
+.g-more{display:inline-flex;align-items:center;gap:6px;height:40px;margin-top:16px;padding:0 16px 0 12px;border-radius:var(--r-full);color:var(--md-primary);font:600 14px/20px var(--font);text-decoration:none}
+.g-more .g-ico{transition:translate .4s var(--spring)}
 .g-more:hover .g-ico{translate:3px 0}
-.g-repos{display:grid;gap:4px;padding:8px;border:1px solid var(--f-stroke-card);border-radius:var(--md-shape-xl);background:color-mix(in srgb,var(--md-surface-container) 88%,transparent);box-shadow:var(--f-shadow4)}
-.g-repos a{display:grid;gap:2px;padding:14px 18px;border-radius:20px;text-decoration:none}
+.g-repos{display:grid;gap:4px;padding:8px}
+.g-repos a{display:grid;gap:2px;padding:14px 18px;border-radius:var(--r-inner);corner-shape:var(--corner);text-decoration:none}
 .g-repos strong{font-weight:600}
 .g-repos small{color:var(--md-on-surface-variant);font:500 12px/1.6 var(--mono)}
 
-/* これから: M3 のカード。番号は M3 Expressive の形の中で、カーソルを当てると円に変わる */
+/* これから: 板。番号は tertiary container のトーンのタイル */
 .g-nexts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.g-next{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;height:100%;padding:16px 20px 16px 16px;border:1px solid var(--f-stroke-card);border-radius:var(--md-shape-xl);background:color-mix(in srgb,var(--md-surface-container) 88%,transparent);box-shadow:var(--f-shadow4);text-decoration:none;transition:box-shadow var(--f-normal) var(--f-decelerate-max)}
-.g-next:not(.is-soon):hover{box-shadow:var(--f-shadow16)}
+.g-next{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;height:100%;padding:14px 20px 14px 14px;text-decoration:none;transition:box-shadow var(--f-normal) var(--f-decelerate),translate var(--f-slow) var(--f-decelerate)}
+.g-next:not(.is-soon):hover{box-shadow:inset 0 1px 0 var(--spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow16);translate:0 -2px}
 .g-next:hover .g-next-go{translate:3px 0;color:var(--md-on-surface)}
-.g-next-num{display:grid;place-items:center;width:48px;height:48px;background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);font:700 15px/1 var(--mono);clip-path:var(--shape-cookie9);transition:clip-path .6s var(--md-spring),rotate .6s var(--md-spring)}
-.g-nexts li:nth-child(2) .g-next-num{clip-path:var(--shape-clover4)}
-.g-nexts li:nth-child(3) .g-next-num{clip-path:var(--shape-flower)}
-.g-next:not(.is-soon):hover .g-next-num{clip-path:var(--shape-circle);rotate:-15deg}
+.g-next-num{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-tile);corner-shape:var(--corner);background:linear-gradient(165deg,var(--drop-sheen),transparent 60%),color-mix(in oklab,var(--md-tertiary-container) 88%,transparent);color:var(--md-on-tertiary-container);box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade);font:600 15px/1 var(--mono)}
 .g-next-copy{display:grid;min-width:0}
 .g-next-copy strong{font-weight:600}
-/* 準備中: 線だけの、静かなカード */
+/* 準備中: 点線のふちだけの、静かな枠 */
 .g-next.is-soon{border:1px dashed var(--md-outline-variant);background:transparent;box-shadow:none}
-.g-next.is-soon .g-next-num{background:var(--md-surface-high);color:var(--md-on-surface-variant);clip-path:var(--shape-gem)}
+.g-next.is-soon .g-next-num{background:color-mix(in oklab,var(--md-surface-highest) 50%,transparent);color:var(--md-on-surface-variant);box-shadow:inset 0 0 0 1px var(--edge)}
 .g-next.is-soon strong{color:var(--md-on-surface-variant);font:500 13px/1.8 var(--mono);letter-spacing:.12em}
 
-/* いちばん下 */
-.g-footer{margin-top:clamp(72px,10vw,120px);border-top:1px solid color-mix(in srgb,var(--md-outline-variant) 70%,transparent);background:color-mix(in srgb,var(--md-surface-low) 60%,transparent)}
+/* いちばん下: 粒の入った板の帯 */
+.g-footer{margin-top:clamp(72px,10vw,120px);background:var(--grain),color-mix(in oklab,var(--md-surface-low) 55%,transparent);box-shadow:inset 0 1px 0 var(--edge)}
 .g-footer-inner{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;padding-block:36px 48px}
-.g-footer-name{margin-top:6px;font-size:1.3rem;font-weight:800}
+.g-footer-name{margin-top:6px;font:600 1.375rem/1.4 var(--font-display)}
 .g-footer-line{color:var(--md-on-surface-variant);font-size:14px}
 .g-footer-nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .g-footer-nav a{color:var(--md-on-surface-variant);font-size:14px;text-decoration:none}
@@ -344,20 +352,23 @@ ul,ol{padding:0;list-style:none}
 
 /* 画面に入るときに、少し下からそっと出てくる（JavaScript が使えて、「動きを減らす」設定でないときだけ） */
 @media(prefers-reduced-motion:no-preference){
-.g-js .g-reveal{opacity:0;translate:0 16px;transition:opacity .6s var(--md-emphasized),translate .8s var(--md-emphasized-decelerate)}
+.g-js .g-reveal{opacity:0;translate:0 16px;transition:opacity .6s var(--md-standard),translate .8s var(--md-decelerate)}
 .g-js .g-reveal.is-in{opacity:1;translate:0 0}
-.g-js .g-hero-body>*{animation:gRise .7s var(--md-emphasized-decelerate) backwards}
+.g-js .g-hero-body>*{animation:gRise .7s var(--md-decelerate) backwards}
 .g-js .g-hero-body>:nth-child(2){animation-delay:.05s}
 .g-js .g-hero-body>:nth-child(3){animation-delay:.1s}
 .g-js .g-hero-body>:nth-child(4){animation-delay:.15s}
 .g-js .g-hero-body>:nth-child(5){animation-delay:.2s}
 .g-js .g-hero-body>:nth-child(n+6){animation-delay:.25s}
-.g-js .g-banner img{animation:gBanner 1.4s var(--md-emphasized-decelerate) backwards}
+.g-js .g-banner img{animation:gBanner 1.4s var(--md-decelerate) backwards}
 }
 @keyframes gRise{from{opacity:0;translate:0 12px}}
 @keyframes gBanner{from{opacity:0;scale:1.04}}
+/* 「動きを減らす」: 浮く・ふくらむ・滑る・波紋をやめる（色の変化だけ残す） */
 @media(prefers-reduced-motion:reduce){
-.g-avatar-wrap,.g-avatar,.g-index-shape,.g-next-num{transition:none}
+.g-note,.g-next,.g-btn,.g-brand,.g-icon-btn,.g-tabs::before,.g-tabbar-inner,.g-tab-icon,.g-tab-label,.g-btn .g-ico,.g-more .g-ico,.g-link-go,.g-next-go,.g-note-media img{transition:none}
+.g-note:hover,.g-next:not(.is-soon):hover{translate:none}
+:is(.g-icon-btn,.g-brand,.g-btn):active,.g-tabbar a:active .g-tab-icon{scale:none}
 .g-ripple{display:none}
 }
 
@@ -366,47 +377,59 @@ ul,ol{padding:0;list-style:none}
 .g-top-inner{justify-content:space-between}
 .g-grid-profile,.g-grid-2,.g-links{grid-template-columns:minmax(0,1fr)}
 .g-nexts{grid-template-columns:minmax(0,1fr)}
-/* 下のタブバー: 画面の下に浮かぶガラス。下へスクロールすると小さくなる */
+/* 下のタブバー: 画面の下に浮かぶガラスの、M3 のナビゲーションバー（アイコンの後ろのしずく・下に名前）。
+   下へスクロールすると小さくなる（名前が消える） */
 .g-tabbar{display:block;position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;pointer-events:none}
-.g-tabbar-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(440px,100% - 24px);height:64px;margin-inline:auto;padding:4px;border-radius:var(--md-shape-full);pointer-events:auto;transition:height .5s var(--md-spring),width .5s var(--md-spring)}
-.g-tabbar a{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;border-radius:var(--md-shape-full);color:var(--md-on-surface-variant);text-decoration:none;transition:color var(--f-normal) var(--f-easy-ease),background-color var(--f-normal) var(--f-easy-ease)}
-.g-tabbar a[aria-current="true"]{color:var(--md-primary);background:var(--glass-fill-active);box-shadow:inset 0 1px 0 var(--glass-spec-low),inset 0 0 0 1px var(--glass-rim)}
-.g-tab-icon{display:grid}
-.g-tab-icon .g-ico{width:24px;height:24px}
-.g-tab-label{display:block;max-height:14px;overflow:hidden;font:600 10px/14px var(--font);letter-spacing:.02em;transition:max-height .4s var(--md-spring),opacity var(--f-normal) linear}
-.g-tabbar.is-min .g-tabbar-inner{width:min(300px,100% - 24px);height:48px}
+.g-tabbar-inner{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(440px,100% - 24px);height:68px;margin-inline:auto;padding:6px 4px;border-radius:var(--r-full);pointer-events:auto;box-shadow:inset 0 1px 0 var(--glass-spec),inset 0 0 0 1px var(--edge),inset 0 -1px 0 var(--edge-shade),var(--f-shadow28);transition:height .55s var(--spring),width .55s var(--spring),padding .55s var(--spring)}
+.g-tabbar a{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;border-radius:var(--r-full);color:var(--md-on-surface-variant);text-decoration:none;transition:color var(--f-normal) var(--f-ease)}
+.g-tabbar a[aria-current="true"]{color:var(--md-on-surface)}
+/* しずく: M3 のアクティブインジケーター（56×32） */
+.g-tab-icon{display:grid;place-items:center;width:56px;max-width:100%;height:32px;border-radius:var(--r-full);transition:scale .5s var(--spring),height .55s var(--spring)}
+.g-tabbar a[aria-current="true"] .g-tab-icon{color:var(--md-on-secondary-container)}
+.g-tabbar a:active .g-tab-icon{scale:1.08}
+.g-tab-icon .g-ico{width:22px;height:22px}
+.g-tab-label{display:block;max-height:16px;overflow:hidden;font:600 11px/16px var(--font);letter-spacing:.02em;transition:max-height .45s var(--spring),opacity var(--f-normal) linear}
+.g-tabbar.is-min .g-tabbar-inner{width:min(300px,100% - 24px);height:48px;padding-block:4px}
 .g-tabbar.is-min .g-tab-label{max-height:0;opacity:0}
+.g-tabbar.is-min .g-tab-icon{height:40px}
 .g-edge-bottom{display:block}
 .g-footer-inner{padding-bottom:120px}
 }
 @media(max-width:560px){
 .g-wrap{width:calc(100% - 24px)}
 .g-top-inner{padding-inline:8px}
-.g-banner{aspect-ratio:2 / 1;border-radius:32px}
+.g-banner{aspect-ratio:2 / 1;--r-hero:32px}
 .g-brand-sub{display:none}
 .g-meta{width:100%}
 .g-meta div{flex:1 1 0;min-width:0;padding:8px 10px;column-gap:8px}
 .g-meta .g-ico{display:none}
 .g-meta div{grid-template-columns:auto}
 .g-device-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-.g-link{padding:12px}
+.g-link{padding:10px 12px 10px 10px}
 .g-head{align-items:flex-start}
 .g-tabs{margin-left:0}
 }
 
 /* ===== 見やすさの設定 ===== */
-/* 「透明度を下げる」: ガラスとぼかしをやめ、不透明な面にする（Apple・Fluent とも同じ考え方） */
+/* 「透明度を下げる」: ガラスと透けをやめ、不透明な面にする（Apple・Fluent・M3 とも同じ考え方） */
 @media(prefers-reduced-transparency:reduce){
-.g-glass,.g-lens .g-glass{background:var(--md-surface-high);-webkit-backdrop-filter:none;backdrop-filter:none}
-.g-glass::after,.g-mica::before,.g-edge{display:none}
-.g-card,.g-links,.g-note,.g-next:not(.is-soon),.g-repos{background:var(--md-surface-container)}
+.g-glass,.g-lens .g-glass,.g-avatar-wrap{background:var(--md-surface-high);-webkit-backdrop-filter:none;backdrop-filter:none}
+.g-mica::before,.g-edge{display:none}
+:is(.g-card,.g-links,.g-note,.g-next,.g-repos,.g-meta div){background:var(--md-surface-container)}
+.g-next.is-soon{background:transparent}
+.g-quote{background:var(--md-primary-container)}
+.g-footer{background:var(--md-surface-low)}
 }
-/* 「コントラストを上げる」: ふちをはっきり */
+/* 「コントラストを上げる」: ふちをはっきり、ガラスは不透明に */
 @media(prefers-contrast:more){
-.g-glass,.g-lens .g-glass{background:var(--md-surface-high);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px var(--md-outline)}
-.g-card,.g-links,.g-note,.g-next,.g-repos,.g-device-list div{border-color:var(--md-outline)}
+.g-glass,.g-lens .g-glass,.g-avatar-wrap{background:var(--md-surface-high);-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(.g-glass,.g-card,.g-links,.g-note,.g-next,.g-repos,.g-meta div,.g-device-list div,.g-link-icon,.g-tags li,.g-index-tile,.g-next-num){box-shadow:inset 0 0 0 1px var(--md-outline)}
+.g-next.is-soon{box-shadow:none}
+:is(.g-card,.g-links,.g-note,.g-next,.g-repos,.g-meta div){background:var(--md-surface-container)}
+.g-next.is-soon{background:transparent}
 }
+/* 強制カラー（Windows のハイコントラスト）: 影の代わりに線で区切り、選んでいるものは強調色で囲む */
 @media(forced-colors:active){
-.g-glass{border:1px solid CanvasText}
-.g-index-shape,.g-next-num,.g-avatar-wrap,.g-avatar{clip-path:none}
+:is(.g-glass,.g-card,.g-links,.g-note,.g-next,.g-repos,.g-meta div,.g-device-list div){border:1px solid CanvasText}
+.g-nav a[aria-current="true"],.g-tabbar a[aria-current="true"] .g-tab-icon,.g-tabs button[aria-selected="true"]{outline:2px solid Highlight;outline-offset:-2px}
 }

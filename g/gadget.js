@@ -1,7 +1,8 @@
 // ぜろくんでんせつ — ガジェット向けのトップページ（/g/）の動き
 //  - ダーク/ライトの切り替え（選んだものはこの端末に保存。最初はダーク）
-//  - Liquid Glass: Chromium 系ではガラスのレンズを付ける・スクロールエッジ・下へスクロールするとタブバーが小さくなる
-//  - Material 3: 押した場所から広がる波紋
+//  - テーマ「Prism」（Material 3・Liquid Glass・Fluent 2 を溶かした新しいテーマ）の動き:
+//      カーソル（指）の場所を、状態レイヤーとふちの光に渡す・押した場所から広がる波紋・
+//      Chromium 系ではガラスのレンズを付ける・スクロールの端のぼかし・下へスクロールするとタブバーが小さくなる
 //  - 内容は VRChat向けのページ（/v/）と同じファイルから読む:
 //      ひとこと（content/hero-messages.txt）・PC環境とスマホ布陣（content/profile-*.txt）・
 //      note記事（blog/articles.json）・GitHub の更新（blog/latest-links.json）
@@ -39,7 +40,7 @@
     return response.text();
   }).then((text) => text.replace(/^﻿/, '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
 
-  /* ---------- Liquid Glass のレンズ: SVG のフィルターを backdrop-filter で使えるのは Chromium 系だけ ---------- */
+  /* ---------- ガラスのレンズ: SVG のフィルターを backdrop-filter で使えるのは Chromium 系だけ ---------- */
   if (navigator.userAgentData?.brands?.some((item) => /Chromium/.test(item.brand))) root.classList.add('g-lens');
 
   /* ---------- ダーク/ライト ---------- */
@@ -48,7 +49,7 @@
   const showTheme = () => {
     const dark = root.dataset.theme !== 'light';
     toggle.setAttribute('aria-label', dark ? 'ライトモードにする' : 'ダークモードにする');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c0e11' : '#f8f9fe');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101418' : '#f7f9ff');
   };
   toggle.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
@@ -220,9 +221,34 @@
     new IntersectionObserver(([entry]) => root.classList.toggle('g-over-media', entry.isIntersecting), {rootMargin: '0px 0px -90% 0px'}).observe(banner);
   }
 
-  /* ---------- M3 の波紋: 押した場所から広がる ---------- */
+  /* ---------- 光: カーソル（指）の場所を、その下の部品に --gx / --gy で渡す ----------
+     M3 の状態レイヤーはその場所から明るくなり、板とガラスのふちはその近くだけ光る（gadget.css の「光」） */
   const PRESSABLE = '.g-btn,.g-icon-btn,.g-nav a,.g-tabbar a,.g-tabs button,.g-link,.g-note,.g-repos a,.g-next:not(.is-soon),.g-more,.g-brand';
+  const LIT = `${PRESSABLE},.g-card,.g-links,.g-repos,.g-glass,.g-meta div`;
+  let lightEvent = null;
+  let lightFrame = 0;
+  const light = () => {
+    lightFrame = 0;
+    // 重なっている部品（行と、それを入れた板など）の、それぞれの場所で
+    let node = lightEvent.target.closest?.(LIT);
+    while (node) {
+      const rect = node.getBoundingClientRect();
+      node.style.setProperty('--gx', `${Math.round(lightEvent.clientX - rect.left)}px`);
+      node.style.setProperty('--gy', `${Math.round(lightEvent.clientY - rect.top)}px`);
+      node = node.parentElement?.closest(LIT);
+    }
+  };
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    lightEvent = event;
+    if (!lightFrame) lightFrame = requestAnimationFrame(light);
+  }, {passive: true});
+
+  /* ---------- M3 の波紋: 押した場所から広がる ---------- */
   document.addEventListener('pointerdown', (event) => {
+    // 指で押したときも、その場所から光る
+    lightEvent = event;
+    light();
     const target = event.target.closest?.(PRESSABLE);
     if (!target || reducedMotion.matches || event.button > 0) return;
     const rect = target.getBoundingClientRect();

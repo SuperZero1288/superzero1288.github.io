@@ -1974,10 +1974,10 @@ test('on a PC, hovering a choice on the hub turns the page into that homepage th
   await expect.poll(() => page.locator('.hub-layer-v').evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
   await expect.poll(background).not.toBe('rgb(18, 17, 19)');
   expect(await audit(page)).toEqual([]);
-  // ガジェットのカードへ移ると、/g/ のテーマ（ほぼ黒の面・水色）
+  // ガジェットのカードへ移ると、/g/ のテーマ「Prism」（M3 の面の色・水色）
   await page.mouse.move(gBox.x + gBox.width / 2, gBox.y + gBox.height / 2, {steps: 8});
   await expect(html).toHaveAttribute('data-hub', 'g');
-  await expect.poll(background).toBe('rgb(11, 12, 14)');
+  await expect.poll(background).toBe('rgb(16, 20, 24)');
   await expect(page.locator('.hub-title .hub-swap.is-g')).toHaveCSS('opacity', '1');
   expect(await audit(page)).toEqual([]);
   // カードから離れると、混ぜた見た目に戻る。どの状態でも、見出しとカードの位置と大きさは変わらない
@@ -2039,7 +2039,7 @@ test('on phones, scrolling the hub picks the card in the middle of the screen, s
   await page.mouse.wheel(0, 500);
   await expect(html).toHaveAttribute('data-hub', 'g');
   await expect.poll(async () => Math.abs(await offset('.hub-card-g')), {timeout: 4000}).toBeLessThanOrEqual(2);
-  await expect.poll(background).toBe('rgb(11, 12, 14)');
+  await expect.poll(background).toBe('rgb(16, 20, 24)');
   await page.waitForTimeout(900);
   expect(await audit(page)).toEqual([]);
   await expectNoHorizontalOverflow(page);
@@ -2107,7 +2107,7 @@ test('the link directories load their service icons from assets/icons/', async (
 
 for (const width of [320, 390, 1440]) {
   for (const theme of ['dark', 'light']) {
-    test(`the gadget homepage (/g/) shows the same content in the Material 3 × Liquid Glass × Fluent theme at ${width}px (${theme})`, async ({page}) => {
+    test(`the gadget homepage (/g/) shows the same content in the Prism theme at ${width}px (${theme})`, async ({page}) => {
       await page.setViewportSize({width, height: 900});
       // 端末の設定がライトでも、最初はダーク。ライトは、切り替えて保存したときだけ
       await page.emulateMedia({colorScheme: 'light'});
@@ -2136,11 +2136,38 @@ for (const width of [320, 390, 1440]) {
       await page.locator('#repoTab').click();
       await expect(page.locator('#repoList a')).toHaveCount(3);
       await page.locator('#noteTab').click();
-      // 色は Material 3 の surface（アイコンの髪の水色 #9cc6ee から作った配色）。ピンクは使わない
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === 'dark' ? 'rgb(12, 14, 17)' : 'rgb(248, 249, 254)');
-      // 操作の層（ツールバー・ダーク/ライト・更新の切り替え）だけが Liquid Glass。内容のカードはガラスにしない
+      // 色は通常の Material 3 の surface（Tonal Spot 2021。アイコンの髪の水色 #9cc6ee から作った配色）。ピンクは使わない
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === 'dark' ? 'rgb(16, 20, 24)' : 'rgb(247, 249, 255)');
+      // テーマ「Prism」: カード（板）も、上に浮かぶ操作（ガラス）も、同じ3つの材料でできている
+      //  - M3 の色の役割が透けた面・ガラスの上のふちの光（内側の影）・Fluent の Acrylic の粒と縁（内側）と影（外側）
+      const surfaces = await page.locator('.g-card, .g-links, .g-note, .g-next:not(.is-soon), .g-glass').evaluateAll((items) => items.filter((item) => item.checkVisibility()).map((item) => {
+        const style = getComputedStyle(item);
+        const alpha = (color) => {
+          const legacy = color.match(/^rgba?\(([^)]*)\)$/);
+          if (legacy) { const parts = legacy[1].split(',').map(Number); return parts.length === 4 ? parts[3] : 1; }
+          const modern = color.match(/\/\s*([\d.]+)\s*\)$/);
+          return modern ? Number(modern[1]) : 1;
+        };
+        const shadows = style.boxShadow.split(/,(?![^(]*\))/);
+        return {
+          name: item.className.split(' ')[0],
+          tone: alpha(style.backgroundColor) < 1,
+          grain: style.backgroundImage.includes('feTurbulence'),
+          rim: shadows.filter((shadow) => shadow.includes('inset')).length >= 3,
+          shadow: shadows.some((shadow) => !shadow.includes('inset')),
+        };
+      }));
+      expect(surfaces.length).toBeGreaterThan(10);
+      expect(surfaces.filter((surface) => !(surface.tone && surface.grain && surface.rim && surface.shadow))).toEqual([]);
+      // 後ろをぼかすのは、上に浮かぶ操作（ガラス）だけ。カード（板）は、もうぼけている土台（Mica）が透けるだけ
       expect(await page.locator('.g-glass').evaluateAll((items) => items.filter((item) => item.checkVisibility()).map((item) => item.className.split(' ')[0]))).toEqual(width > 860 ? ['g-brand', 'g-nav', 'g-icon-btn', 'g-tabs'] : ['g-brand', 'g-icon-btn', 'g-tabbar-inner', 'g-tabs']);
+      expect(await page.locator('.g-glass').evaluateAll((items) => items.filter((item) => item.checkVisibility()).every((item) => /blur\(/.test(getComputedStyle(item).backdropFilter)))).toBe(true);
       expect(await page.locator('.g-card, .g-note, .g-link').evaluateAll((items) => items.every((item) => getComputedStyle(item).backdropFilter === 'none'))).toBe(true);
+      // 選んでいるもの（しずく）: M3 の secondary container のガラスに、Fluent のアクセントの線
+      expect(await page.locator('.g-tabs').evaluate((tabs) => getComputedStyle(tabs, '::before').backgroundImage)).toMatch(/^radial-gradient.*linear-gradient/);
+      // Material 3 は Expressive ではない通常のもの（形の変わるアイコンや見出しの形は使わない）
+      await expect(page.locator('link[href*="shapes.css"]')).toHaveCount(0);
+      expect(await page.locator('.g-index-tile, .g-next-num, .g-avatar, .g-avatar-wrap').evaluateAll((items) => items.every((item) => getComputedStyle(item).clipPath === 'none'))).toBe(true);
       await expectNoHorizontalOverflow(page);
       await page.evaluate(() => document.querySelectorAll('.g-reveal').forEach((item) => item.classList.add('is-in')));
       await page.waitForTimeout(700);
@@ -2165,6 +2192,8 @@ test('on phones, the gadget homepage has a Liquid Glass tab bar that shrinks whi
   await expect(tabbar.locator('a[aria-current="true"]')).toHaveCount(1);
   await expect(tabbar.locator('a[aria-current="true"] .g-ico-filled')).toBeVisible();
   await expect(tabbar.locator('a[aria-current="true"] .g-ico-regular')).toBeHidden();
+  // 選んでいる場所は、アイコンの後ろのしずく（M3 のアクティブインジケーター）と、Fluent のアクセントの線
+  expect(await tabbar.locator('a[aria-current="true"] .g-tab-icon').evaluate((icon) => getComputedStyle(icon).backgroundImage)).toMatch(/^radial-gradient.*linear-gradient/);
   await expect(page.locator('html')).toHaveClass(/g-scrolled/);
   // 上へ戻すと、元の大きさに
   await page.mouse.wheel(0, -200);
@@ -2189,13 +2218,38 @@ test('the gadget homepage drops the glass when transparency or motion should be 
   });
   await mockNetwork(page);
   await ready(page, '/g/');
-  // 動きを減らす: 見出しの形はそのまま（変化しない）、出てくる動きもない
+  // 動きを減らす: 出てくる動きも、カードが浮く動きもない。押しても波紋は出ない
   expect(await page.locator('.g-reveal').evaluateAll((items) => items.every((item) => getComputedStyle(item).opacity === '1'))).toBe(true);
-  expect(await page.locator('.g-index-shape').first().evaluate((shape) => getComputedStyle(shape).transitionDuration)).toBe('0s');
+  expect(await page.locator('.g-note').first().evaluate((note) => getComputedStyle(note).transitionDuration)).toBe('0s');
+  await page.locator('.g-btn-tonal').dispatchEvent('pointerdown', {button: 0, clientX: 10, clientY: 10});
+  await expect(page.locator('.g-ripple')).toHaveCount(0);
   // 「透明度を下げる」のときのガラスは CSS で不透明になる（ここではルールがあることを確かめる）
   const rule = await page.evaluate(() => [...document.styleSheets].flatMap((sheet) => { try { return [...sheet.cssRules]; } catch { return []; } })
     .some((rule) => rule.media && /prefers-reduced-transparency/.test(rule.media.mediaText) && /backdrop-filter:\s*none/.test(rule.cssText)));
   expect(rule).toBe(true);
+});
+
+test('on a PC, the gadget homepage lights up where the pointer is and ripples where it is pressed', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 900});
+  await mockNetwork(page);
+  await ready(page, '/g/');
+  await page.evaluate(() => document.querySelectorAll('.g-reveal').forEach((item) => item.classList.add('is-in')));
+  // カーソルを当てると、その場所が状態レイヤー（M3）と、板とガラスのふち（Fluent の Reveal）に渡る
+  const link = page.locator('.g-link').nth(1);
+  await link.scrollIntoViewIfNeeded();
+  const box = await link.boundingBox();
+  await page.mouse.move(box.x + 30, box.y + 20);
+  await expect.poll(() => link.evaluate((item) => [item.style.getPropertyValue('--gx'), item.style.getPropertyValue('--gy')])).toEqual(['30px', '20px']);
+  const list = page.locator('.g-links');
+  const listBox = await list.boundingBox();
+  expect(await list.evaluate((item) => item.style.getPropertyValue('--gx'))).toBe(`${Math.round(box.x + 30 - listBox.x)}px`);
+  await expect.poll(() => list.evaluate((item) => getComputedStyle(item, '::after').opacity)).toBe('1');
+  expect(await link.evaluate((item) => getComputedStyle(item, '::before').backgroundImage)).toContain('radial-gradient');
+  // 押すと、M3 の波紋が押した場所から広がり、離すと消える
+  await page.mouse.down();
+  await expect(link.locator('.g-ripple')).toHaveCount(1);
+  await page.mouse.up();
+  await expect(link.locator('.g-ripple')).toHaveCount(0);
 });
 
 test('the gadget homepage remembers the chosen theme and the other pages lead back to it', async ({page}) => {
