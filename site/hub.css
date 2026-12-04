@@ -22,7 +22,7 @@
 --v-pop:oklch(.83 .11 5);
 /* /g/ の色（テーマ「Prism」: アイコンの髪の水色から作った Material 3 の色・Fluent の影・ガラスの光と粒） */
 --g-bg:#101418;
---g-surface:rgb(28 32 36 / .84);
+--g-surface:rgb(28 32 36 / .62);
 --g-ink:#e0e2e8;
 --g-ink-2:#c2c7cf;
 --g-accent:#9accfa;
