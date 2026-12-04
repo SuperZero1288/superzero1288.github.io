@@ -1917,13 +1917,17 @@ for (const mode of ['light', 'dark']) {
 
 /* ===== トップページは2つ: VRChat向け（/v/）とガジェット向け（/g/）。いちばん上（/）は2つを選ぶハブ ===== */
 for (const width of [320, 390, 1440]) {
-  test(`the site root is a hub that mixes both designs and leads to /v/ and /g/ at ${width}px`, async ({page}) => {
+  test(`the site root is a dark hub that mixes both designs and leads to /v/ and /g/ at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900});
     await mockNetwork(page);
     await ready(page, '/');
     const html = page.locator('html');
     await expect(page.locator('h1')).toHaveAccessibleName('ぜろくんでんせつ');
     await expect(html).toHaveAttribute('data-hub', 'mix');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(18, 17, 19)');
+    // 名前は「VRChat」「ガジェット」（「〜向け」は付けない）
+    await expect(page.locator('.hub-card-name')).toHaveText(['VRChat', 'ガジェット']);
+    expect(await page.locator('.hub-card').evaluateAll((cards) => cards.map((card) => card.textContent).join(''))).not.toMatch(/向け|ページです/);
     await expect(page.locator('.hub-card-v')).toHaveAttribute('href', '/v/');
     await expect(page.locator('.hub-card-g')).toHaveAttribute('href', '/g/');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://superzero1288.github.io/');
@@ -1933,57 +1937,63 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-test('hovering a choice on the hub turns the page into that homepage theme without moving anything', async ({page}) => {
+test('scrolling the hub picks the card in the middle of the screen, stops it there and uses its theme', async ({page}) => {
   await mockNetwork(page);
   await ready(page, '/');
   const html = page.locator('html');
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const boxes = () => page.evaluate(() => ['.hub-head', '.hub-title', '.hub-lead', '.hub-card-v', '.hub-card-g'].map((selector) => {
+  // カードの真ん中と、画面の真ん中のずれ
+  const offset = (selector) => page.locator(selector).evaluate((card) => { const rect = card.getBoundingClientRect(); return Math.round(rect.top + rect.height / 2 - innerHeight / 2); });
+  // ページの中での位置と大きさ（テーマで変わらない）
+  const boxes = () => page.evaluate(() => ['.hub-title', '.hub-lead', '.hub-card-v', '.hub-card-g'].map((selector) => {
     const rect = document.querySelector(selector).getBoundingClientRect();
-    return [selector, Math.round(rect.x), Math.round(rect.y), Math.round(rect.width), Math.round(rect.height)];
+    return [selector, Math.round(rect.x), Math.round(rect.y + scrollY), Math.round(rect.width), Math.round(rect.height)];
   }));
-  // 何もしていないときは、2つを混ぜた見た目
-  await expect.poll(background).toBe('rgb(243, 241, 242)');
-  await expect(page.locator('.hub-layer-mix')).toHaveCSS('opacity', '1');
-  const layout = await boxes();
-  // VRChat向けのカードにカーソルを当てると、/v/ のテーマ（ピンクの面・ポップな見出し）
-  const v = await page.locator('.hub-card-v').boundingBox();
-  await page.mouse.move(v.x + v.width / 2, v.y + v.height / 2);
-  await expect(html).toHaveAttribute('data-hub', 'v');
-  await expect(page.locator('.hub-title .hub-swap.is-v')).toHaveCSS('opacity', '1');
-  await expect.poll(() => page.locator('.hub-layer-v').evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
-  await expect.poll(background).not.toBe('rgb(243, 241, 242)');
-  expect(await audit(page)).toEqual([]);
-  // ガジェット向けのカードへ移ると、/g/ のテーマ（ほぼ黒の面・水色）
-  const g = await page.locator('.hub-card-g').boundingBox();
-  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2, {steps: 8});
-  await expect(html).toHaveAttribute('data-hub', 'g');
-  await expect.poll(background).toBe('rgb(11, 12, 14)');
-  await expect(page.locator('.hub-title .hub-swap.is-g')).toHaveCSS('opacity', '1');
-  expect(await audit(page)).toEqual([]);
-  // カードから離れると、混ぜた見た目に戻る。どの状態でも、見出しとカードの位置と大きさは変わらない
-  await page.mouse.move(5, 5, {steps: 4});
+  // いちばん上は、2つを混ぜたダークの見た目
   await expect(html).toHaveAttribute('data-hub', 'mix');
-  await expect.poll(background).toBe('rgb(243, 241, 242)');
+  await expect.poll(background).toBe('rgb(18, 17, 19)');
+  const layout = await boxes();
+  await page.mouse.move(720, 450);
+  // 下へスクロールすると、VRChat のカードが真ん中で止まり、/v/ のテーマになる
+  await page.mouse.wheel(0, 500);
+  await expect(html).toHaveAttribute('data-hub', 'v');
+  await expect.poll(() => offset('.hub-card-v'), {timeout: 4000}).toBeLessThanOrEqual(2);
+  expect(Math.abs(await offset('.hub-card-v'))).toBeLessThanOrEqual(2);
+  await expect(page.locator('.hub-title .hub-swap.is-v')).toHaveCSS('opacity', '1');
+  await expect.poll(background).not.toBe('rgb(18, 17, 19)');
+  await page.waitForTimeout(900);
+  expect(await audit(page)).toEqual([]);
+  // さらに下へ: ガジェットのカードが真ん中で止まり、/g/ のテーマになる
+  await page.mouse.wheel(0, 500);
+  await expect(html).toHaveAttribute('data-hub', 'g');
+  await expect.poll(async () => Math.abs(await offset('.hub-card-g')), {timeout: 4000}).toBeLessThanOrEqual(2);
+  await expect.poll(background).toBe('rgb(11, 12, 14)');
+  await page.waitForTimeout(900);
+  expect(await audit(page)).toEqual([]);
+  // いちばん上へ戻ると、混ぜた見た目。どのテーマでも、見出しとカードの位置と大きさは変わらない
+  await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+  await expect(html).toHaveAttribute('data-hub', 'mix');
   await expect.poll(boxes).toEqual(layout);
-  // キーボードで選んだときも変わる
+  // キーボードで選んだカードも、真ん中へ動いてテーマが変わる
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(page.locator('.hub-card-v')).toBeFocused();
   await expect(html).toHaveAttribute('data-hub', 'v');
+  await expect.poll(async () => Math.abs(await offset('.hub-card-v')), {timeout: 4000}).toBeLessThanOrEqual(2);
   await page.keyboard.press('Tab');
   await expect(page.locator('.hub-card-g')).toBeFocused();
   await expect(html).toHaveAttribute('data-hub', 'g');
 });
 
-test('on touch screens the hub keeps the mixed look and the cards simply open the pages', async ({browser}) => {
+test('on touch screens the hub also picks by scrolling and the cards open the pages', async ({browser}) => {
   const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
   const page = await context.newPage();
   await mockNetwork(page);
   await ready(page, '/');
-  await page.locator('.hub-card-g').dispatchEvent('pointerenter', {pointerType: 'touch'});
-  await page.waitForTimeout(300);
   await expect(page.locator('html')).toHaveAttribute('data-hub', 'mix');
+  await page.locator('.hub-card-g').evaluate((card) => card.scrollIntoView({block: 'center', behavior: 'instant'}));
+  await expect(page.locator('html')).toHaveAttribute('data-hub', 'g');
+  await expectNoHorizontalOverflow(page);
   await page.locator('.hub-card-g').tap();
   await expect(page).toHaveURL(/\/g\/$/);
   await context.close();
@@ -2036,7 +2046,9 @@ for (const width of [320, 390, 1440]) {
   for (const theme of ['dark', 'light']) {
     test(`the gadget homepage (/g/) shows the same content in a calm layout at ${width}px (${theme})`, async ({page}) => {
       await page.setViewportSize({width, height: 900});
-      await page.emulateMedia({colorScheme: theme});
+      // 端末の設定がライトでも、最初はダーク。ライトは、切り替えて保存したときだけ
+      await page.emulateMedia({colorScheme: 'light'});
+      if (theme === 'light') await page.addInitScript(() => localStorage.setItem('zero-gadget-theme', 'light'));
       await mockNetwork(page);
       await ready(page, '/g/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);

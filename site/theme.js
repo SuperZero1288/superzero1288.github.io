@@ -2,6 +2,9 @@
 document.documentElement.classList.add('js');
 try {
   const saved = JSON.parse(localStorage.getItem('zero-next-appearance') || '{}');
-  if (saved.mode === 'light' || saved.mode === 'dark') document.documentElement.dataset.theme = saved.mode;
+  // 選んだことがなければ、ダークから始める（右上のボタンでライトにでき、選んだものは保存される）
+  document.documentElement.dataset.theme = saved.mode === 'light' ? 'light' : 'dark';
   if (typeof saved.hue === 'number') document.documentElement.style.setProperty('--h', saved.hue);
-} catch {}
+} catch {
+  document.documentElement.dataset.theme = 'dark';
+}

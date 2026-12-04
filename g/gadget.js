@@ -1,5 +1,5 @@
 // ぜろくんでんせつ — ガジェット向けのトップページ（/g/）の動き
-//  - ダーク/ライトの切り替え（選んだものはこの端末に保存。最初は端末の設定に合わせる）
+//  - ダーク/ライトの切り替え（選んだものはこの端末に保存。最初はダーク）
 //  - 内容は VRChat向けのページ（/v/）と同じファイルから読む:
 //      ひとこと（content/hero-messages.txt）・PC環境とスマホ布陣（content/profile-*.txt）・
 //      note記事（blog/articles.json）・GitHub の更新（blog/latest-links.json）

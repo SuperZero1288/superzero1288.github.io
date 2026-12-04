@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ぜろくんでんせつ — Gadget</title>
 <meta name="description" content="ぜろくんでんせつ（ZErrrrrO）のガジェット向けページ。スマホ好きの成れの果て。PC環境とスマホ布陣、note記事、各SNSへのリンクをまとめています。">
-<meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0e">
 <link rel="canonical" href="https://superzero1288.github.io/g/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -25,19 +24,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="/g/gadget.css?v=20261203-1">
+<link rel="stylesheet" href="/g/gadget.css?v=20261204-1">
 <script>
-// ダーク/ライトは、選んだもの（なければ端末の設定）を、表示する前に決める
+// ダーク/ライトは、選んだもの（なければダーク）を、表示する前に決める
 (() => {
   let theme = null;
   try { theme = localStorage.getItem('zero-gadget-theme'); } catch {}
-  if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  if (theme !== 'light') theme = 'dark';
   document.documentElement.dataset.theme = theme;
   document.documentElement.classList.add('g-js');
   try { sessionStorage.setItem('zero-home', 'g'); } catch {}
 })();
 </script>
-<script src="/g/gadget.js?v=20261203-1" defer></script>
+<script src="/g/gadget.js?v=20261204-1" defer></script>
 </head>
 <body>
 <a class="g-skip" href="#content">本文へ移動</a>
