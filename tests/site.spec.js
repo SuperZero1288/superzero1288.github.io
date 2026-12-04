@@ -2173,6 +2173,12 @@ for (const width of [320, 390, 1440]) {
       expect(await page.locator('body *').evaluateAll((items) => items.some((item) => /feTurbulence/.test(getComputedStyle(item).backgroundImage)))).toBe(false);
       // 更新の切り替え（M3 のセグメントボタン）: 選んだ側のしずくは M3 の secondary container
       expect(await page.locator('.g-tabs').evaluate((tabs) => getComputedStyle(tabs, '::before').backgroundColor)).toBe(theme === 'dark' ? 'rgb(57, 72, 87)' : 'rgb(212, 228, 246)');
+      // 文字はすべて太字（700 以上）で、見出しはさらに太い（800）
+      expect(await page.locator('body *').evaluateAll((items) => items
+        .filter((item) => item.checkVisibility() && [...item.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()))
+        .filter((item) => Number(getComputedStyle(item).fontWeight) < 700)
+        .map((item) => `${item.tagName.toLowerCase()}.${item.className}`))).toEqual([]);
+      expect(await page.locator('h1, h2').evaluateAll((items) => items.every((item) => getComputedStyle(item).fontWeight === '800'))).toBe(true);
       // Material 3 は Expressive ではない通常のもの（形の変わるアイコンや見出しの形は使わない）
       await expect(page.locator('link[href*="shapes.css"]')).toHaveCount(0);
       expect(await page.locator('.g-index-tile, .g-next-num, .g-avatar, .g-avatar-wrap').evaluateAll((items) => items.every((item) => getComputedStyle(item).clipPath === 'none'))).toBe(true);

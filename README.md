@@ -48,7 +48,7 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
       - note と GitHub の切り替え：M3 のセグメントボタン。選んだ側へしずくが伸びながら滑り、中身は上から順に少しずつ遅れて出てきます。
       - ダーク/ライトのボタン：太陽と月が回りながら入れ替わり、新しい色はボタンの場所から円で広がります（View Transitions。使えないブラウザではそのまま切り替え）。
       - リスト（リンク・note・これから）は、画面に入ると行が上から順に少しずつ遅れて出てきます。
-    - 文字は、その端末の文字（Windows: Segoe UI Variable・Apple: SF・Android ほか: Roboto）と Noto Sans JP。数字や型番は Cascadia Mono・SF Mono・Roboto Mono。
+    - 文字は、その端末の文字（Windows: Segoe UI Variable・Apple: SF・Android ほか: Roboto）と Noto Sans JP。数字や型番は Cascadia Mono・SF Mono・Roboto Mono。文字はすべて太字（700）で、名前や見出しはさらに太く（800）しています。ハブ（`/`）のガジェットのカードも同じです。
     - 「透明度を下げる」設定ではバーのガラスをやめて不透明の面に、「コントラストを上げる」設定では縁を濃く、「動きを減らす」設定では浮く・滑る・伸びる・ふくらむ動き、円で広がる切り替えと波紋をなくします。
     - 値は各ライブラリ（`@material/material-color-utilities`・`@material/web`・`@fluentui/tokens`・`@fluentui/svg-icons`。Material は Apache-2.0、Fluent は MIT）と Apple のガイドラインから取り、ページには値とアイコンの SVG だけを書いています（ライブラリは読み込みません）。
     - ハブ（`/`）でガジェットのカードを選んだときの見た目も、同じ Prism です。

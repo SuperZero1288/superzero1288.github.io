@@ -304,10 +304,13 @@
   let locked = false;
   let lockedTo = -1;
   let lockTimer = 0;
+  let lastY = scrollY;
   let travel = 0;
   const unlock = (force) => {
     if (!locked || (!force && pick() !== lockedTo)) return;
     locked = false;
+    // ロック中に進んだ分は、タブバーを小さくする動きに数えない
+    lastY = scrollY;
     travel = 0;
     clearTimeout(lockTimer);
     setCurrent(pick());
@@ -326,7 +329,6 @@
   addEventListener('touchstart', (event) => { if (!event.target.closest?.('.g-tabbar')) unlock(true); }, {passive: true});
 
   /* ---------- スクロール: 上のバーの影を深くする・下へ進むとタブバーを小さく、上へ戻すと元に・今いる場所 ---------- */
-  let lastY = scrollY;
   let frame = 0;
   const onScroll = () => {
     frame = 0;

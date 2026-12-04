@@ -9,6 +9,7 @@
    - ガラスとバネ（Liquid Glass）: 後ろが透けてぼけるのは、画面に浮かぶ2本のバー（上のバーとスマホの下のタブバー）だけ。
      角は丸となめらかな角の間（superellipse）。選んだ場所へ「しずく」が伸びながらバネで滑る
    文字は、その端末の文字（Windows: Segoe UI Variable・Apple: SF・Android ほか: Roboto）と Noto Sans JP。
+   文字はすべて太字（700）で、見出しはさらに太く（800）。
    ダークが基本で、ライトにも切り替えられる（選んだものはこの端末に保存）。
    値は @material/material-color-utilities・@material/web・@fluentui/tokens と、Apple のガイドラインから。 */
 
@@ -99,8 +100,8 @@ color-scheme:light;
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* 本文: M3 の body-large（16px）。日本語のために行間は広め */
-body{margin:0;min-height:100vh;background:var(--md-surface);color:var(--md-on-surface);font:400 16px/1.7 var(--font);-webkit-font-smoothing:antialiased;transition:background-color .3s var(--f-ease),color .3s var(--f-ease)}
+/* 本文: M3 の body-large（16px）を太字で。日本語のために行間は広め */
+body{margin:0;min-height:100vh;background:var(--md-surface);color:var(--md-on-surface);font:700 16px/1.7 var(--font);-webkit-font-smoothing:antialiased;transition:background-color .3s var(--f-ease),color .3s var(--f-ease)}
 img{display:block;max-width:100%}
 a{color:inherit}
 h1,h2,h3,p,dl,dd,ul,ol{margin:0}
@@ -108,10 +109,10 @@ ul,ol{padding:0;list-style:none}
 .g-ico{width:20px;height:20px;flex:0 0 auto;fill:currentColor}
 .g-wrap{width:min(1120px,100% - 40px);margin-inline:auto}
 /* 小さな見出し: M3 の label-small を大文字で */
-.g-label{color:var(--md-on-surface-variant);font:600 11px/16px var(--font);letter-spacing:.09em;text-transform:uppercase}
+.g-label{color:var(--md-on-surface-variant);font:700 11px/16px var(--font);letter-spacing:.09em;text-transform:uppercase}
 /* フォーカス: Fluent の二重の輪（外側2px・内側は1pxのすき間）。外側はいちばん見やすい色 */
 :focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.g-skip{position:fixed;left:16px;top:-80px;z-index:60;padding:10px 20px;background:var(--md-primary);color:var(--md-on-primary);border-radius:var(--r-full);font-weight:600;text-decoration:none}
+.g-skip{position:fixed;left:16px;top:-80px;z-index:60;padding:10px 20px;background:var(--md-primary);color:var(--md-on-primary);border-radius:var(--r-full);font-weight:700;text-decoration:none}
 .g-skip:focus{top:16px}
 
 /* ===== 面: M3 の面の色のカードに、Fluent の 1px の縁と影。角はなめらか ===== */
@@ -136,12 +137,12 @@ ul,ol{padding:0;list-style:none}
 .g-top{position:sticky;top:-8px;z-index:20;margin-bottom:-76px;padding-top:20px;pointer-events:none}
 .g-top-inner{display:flex;align-items:center;gap:8px;width:min(1104px,100% - 56px);height:56px;margin-inline:auto;padding:0 8px;border-radius:var(--r-full);pointer-events:auto;transition:box-shadow .3s var(--f-ease),background-color .3s var(--f-ease)}
 .g-scrolled .g-top-inner{box-shadow:inset 0 0 0 1px var(--bar-stroke),var(--f-shadow16)}
-.g-brand{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 4px;border-radius:var(--r-full);font:600 15px/1 var(--font);text-decoration:none;white-space:nowrap}
+.g-brand{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 4px;border-radius:var(--r-full);font:700 15px/1 var(--font);text-decoration:none;white-space:nowrap}
 .g-brand img{width:32px;height:32px;border-radius:50%}
-.g-brand-sub{color:var(--md-on-surface-variant);font:400 13px/1 var(--mono)}
+.g-brand-sub{color:var(--md-on-surface-variant);font:700 13px/1 var(--mono)}
 /* ページ内の移動: 選んでいる場所の下に、Fluent の線（M3 の primary）。進む向きの端が先に伸び、あとの端が追いつく */
 .g-nav{position:relative;display:flex;gap:2px;margin-left:auto}
-.g-nav a{display:grid;place-items:center;height:40px;padding:0 16px;border-radius:var(--r-full);color:var(--md-on-surface-variant);font:600 14px/20px var(--font);letter-spacing:.01em;text-decoration:none;transition:color .2s var(--f-ease)}
+.g-nav a{display:grid;place-items:center;height:40px;padding:0 16px;border-radius:var(--r-full);color:var(--md-on-surface-variant);font:700 14px/20px var(--font);letter-spacing:.01em;text-decoration:none;transition:color .2s var(--f-ease)}
 .g-nav a:hover,.g-nav a[aria-current="true"]{color:var(--md-on-surface)}
 .g-nav-indicator{position:absolute;bottom:3px;left:calc(var(--l,0px) + 16px);right:calc(var(--r,0px) + 16px);height:3px;border-radius:2px;background:var(--md-primary);opacity:0;scale:.25 1;pointer-events:none;transition:left .32s var(--f-decelerate),right .32s var(--f-decelerate),opacity .2s linear,scale .35s var(--f-decelerate)}
 .g-nav.has-current .g-nav-indicator{opacity:1;scale:1}
@@ -168,18 +169,18 @@ ul,ol{padding:0;list-style:none}
 /* アイコン: 円。まわりはページの色の輪で、ヘッダー画像を切り抜いたように見せる */
 .g-avatar-wrap{position:relative;z-index:1;display:block;width:clamp(104px,13vw,140px);aspect-ratio:1;margin-top:calc(clamp(104px,13vw,140px) / -2);padding:5px;border-radius:50%;background:var(--md-surface);transition:background-color .3s var(--f-ease)}
 .g-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.g-handle{margin-top:4px;color:var(--md-primary);font:500 14px/20px var(--mono)}
-/* 名前: M3 の display-medium の大きさに、Fluent と Apple の見出しの太さ（semibold） */
-.g-name{font:600 clamp(2.25rem,4.8vw,2.8125rem)/1.2 var(--font-display);letter-spacing:-.005em}
+.g-handle{margin-top:4px;color:var(--md-primary);font:700 14px/20px var(--mono)}
+/* 名前: M3 の display-medium の大きさを、いちばん太い見出しの太さ（800）で */
+.g-name{font:800 clamp(2.25rem,4.8vw,2.8125rem)/1.2 var(--font-display);letter-spacing:-.005em}
 .g-bio{max-width:36em;color:var(--md-on-surface-variant);font-size:clamp(1rem,1.8vw,1.125rem)}
 .g-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .g-meta div{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:8px 16px 8px 12px;border:1px solid var(--stroke);border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--card)}
 .g-meta .g-ico{grid-row:1 / 3;color:var(--md-primary)}
-.g-meta dt{color:var(--md-on-surface-variant);font:600 10px/1.4 var(--font);letter-spacing:.09em}
-.g-meta dd{font-weight:600;line-height:1.35}
+.g-meta dt{color:var(--md-on-surface-variant);font:700 10px/1.4 var(--font);letter-spacing:.09em}
+.g-meta dd{font-weight:700;line-height:1.35}
 /* ボタン: M3 の塗りのボタンとトーンのボタン。押すと少し縮み、離すとバネで戻る */
 .g-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.g-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 24px;border-radius:var(--r-full);font:600 14px/20px var(--font);letter-spacing:.01em;text-decoration:none;transition:box-shadow .2s var(--f-ease),scale .5s var(--spring)}
+.g-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 24px;border-radius:var(--r-full);font:700 14px/20px var(--font);letter-spacing:.01em;text-decoration:none;transition:box-shadow .2s var(--f-ease),scale .5s var(--spring)}
 .g-btn:active{scale:.96;transition-duration:.2s,.12s}
 .g-btn-primary{background:var(--md-primary);color:var(--md-on-primary)}
 .g-btn-tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
@@ -191,45 +192,45 @@ ul,ol{padding:0;list-style:none}
 .g-content{outline:none}
 .g-section{padding-top:clamp(64px,9vw,104px)}
 .g-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:22px}
-.g-index{display:flex;align-items:center;gap:12px;color:var(--md-on-surface-variant);font:500 13px/1 var(--mono)}
+.g-index{display:flex;align-items:center;gap:12px;color:var(--md-on-surface-variant);font:700 13px/1 var(--mono)}
 .g-index-tile{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--md-primary-container);color:var(--md-on-primary-container)}
 .g-index-tile .g-ico{width:22px;height:22px}
-.g-head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font:600 clamp(1.5rem,3vw,1.75rem)/1.3 var(--font-display);letter-spacing:-.005em}
-.g-head h2 small{color:var(--md-on-surface-variant);font:400 14px/20px var(--font);letter-spacing:.01em}
+.g-head h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;font:800 clamp(1.5rem,3vw,1.75rem)/1.3 var(--font-display);letter-spacing:-.005em}
+.g-head h2 small{color:var(--md-on-surface-variant);font:700 14px/20px var(--font);letter-spacing:.01em}
 .g-grid{display:grid;gap:16px}
 .g-grid-profile{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 .g-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g-card{padding:clamp(20px,2.4vw,28px)}
 /* カードの見出し: M3 の title-large */
-.g-card h3{margin-top:4px;font:600 1.375rem/1.4 var(--font-display)}
+.g-card h3{margin-top:4px;font:800 1.375rem/1.4 var(--font-display)}
 
 /* プロフィール */
 .g-about{display:grid;align-content:start;gap:12px}
 .g-about-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:1.5rem!important}
-.g-about-name span{color:var(--md-on-surface-variant);font:500 14px/1 var(--mono)}
+.g-about-name span{color:var(--md-on-surface-variant);font:700 14px/1 var(--mono)}
 .g-about-desc{font-size:1.05rem}
 /* タグ: M3 のチップ（角8px・高さ32px・細い縁） */
 .g-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.g-tags li{display:grid;place-items:center;height:32px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius:var(--r-chip);corner-shape:var(--corner);color:var(--md-on-surface-variant);font:500 14px/20px var(--font)}
+.g-tags li{display:grid;place-items:center;height:32px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius:var(--r-chip);corner-shape:var(--corner);color:var(--md-on-surface-variant);font:700 14px/20px var(--font)}
 /* ひとこと: M3 の primary container のカード */
 .g-quote{display:grid;align-content:space-between;gap:18px;border-color:transparent;background:var(--md-primary-container);color:var(--md-on-primary-container)}
 .g-quote .g-label,.g-quote-sub{color:color-mix(in oklab,var(--md-on-primary-container) 82%,var(--md-primary-container))}
-.g-quote-text{font:600 clamp(1.3rem,2.4vw,1.6rem)/1.4 var(--font-display)}
+.g-quote-text{font:800 clamp(1.3rem,2.4vw,1.6rem)/1.4 var(--font-display)}
 .g-quote-sub{font-size:14px}
 
 /* スペック表: Fluent の表のように、細い線で区切る */
 .g-spec-list{margin-top:14px}
 .g-spec-list div{display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr);gap:16px;padding:11px 4px;border-top:1px solid var(--stroke)}
-.g-spec-list dt{color:var(--md-on-surface-variant);font:500 12px/1.9 var(--mono);letter-spacing:.04em}
-.g-spec-list dd{font-weight:500;overflow-wrap:anywhere}
+.g-spec-list dt{color:var(--md-on-surface-variant);font:700 12px/1.9 var(--mono);letter-spacing:.04em}
+.g-spec-list dd{font-weight:700;overflow-wrap:anywhere}
 /* この端末: カードの中の小さなタイル */
 .g-device{margin-top:16px}
 .g-device-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}
 .g-note-text{color:var(--md-on-surface-variant);font-size:13px}
 .g-device-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:16px}
 .g-device-list div{display:grid;gap:2px;padding:12px 16px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile)}
-.g-device-list dt{color:var(--md-on-surface-variant);font:600 11px/1.5 var(--font);letter-spacing:.06em}
-.g-device-list dd{font-weight:600;overflow-wrap:anywhere}
+.g-device-list dt{color:var(--md-on-surface-variant);font:700 11px/1.5 var(--font);letter-spacing:.06em}
+.g-device-list dd{font-weight:700;overflow-wrap:anywhere}
 
 /* リンク: カードの中の M3 のリスト。行の角は、カードと同心（16 = 12 + すき間4） */
 .g-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:4px}
@@ -240,7 +241,7 @@ ul,ol{padding:0;list-style:none}
 /* 数が奇数のときは、最後の行を横いっぱいに */
 .g-links li:last-child:nth-child(odd){grid-column:1 / -1}
 .g-link-copy{display:grid;min-width:0}
-.g-link-copy strong{font-weight:600}
+.g-link-copy strong{font-weight:700}
 .g-link-copy small,.g-next-copy small{overflow:hidden;color:var(--md-on-surface-variant);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
 .g-link-go,.g-next-go{color:var(--md-on-surface-variant);transition:translate .45s var(--spring),color .2s var(--f-ease)}
 .g-link:hover .g-link-go{translate:2px -2px;color:var(--md-on-surface)}
@@ -249,7 +250,7 @@ ul,ol{padding:0;list-style:none}
 .g-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:auto;padding:3px;border-radius:var(--r-full);background:var(--card);box-shadow:inset 0 0 0 1px var(--md-outline-variant)}
 .g-tabs::before{content:'';position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:var(--r-full);background:var(--md-secondary-container);box-shadow:var(--f-shadow2);transition:translate .55s var(--spring)}
 .g-tabs:has(#repoTab[aria-selected="true"])::before{translate:100% 0}
-.g-tabs button{height:38px;padding:0 20px;border:0;border-radius:var(--r-full);background:none;color:var(--md-on-surface-variant);font:600 14px/20px var(--font);letter-spacing:.01em;cursor:pointer;transition:color .2s var(--f-ease)}
+.g-tabs button{height:38px;padding:0 20px;border:0;border-radius:var(--r-full);background:none;color:var(--md-on-surface-variant);font:700 14px/20px var(--font);letter-spacing:.01em;cursor:pointer;transition:color .2s var(--f-ease)}
 .g-tabs button[aria-selected="true"]{color:var(--md-on-secondary-container)}
 .g-notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 /* note: カードの中に写真（角はカードと同心）。カーソルを当てると、Fluent の影で浮く。押すと沈む */
@@ -257,29 +258,29 @@ ul,ol{padding:0;list-style:none}
 .g-note-media{display:block;aspect-ratio:16 / 9;overflow:hidden;border-radius:10px;corner-shape:var(--corner);background:var(--tile)}
 .g-note-media img{width:100%;height:100%;object-fit:cover;transition:scale .6s var(--md-decelerate)}
 .g-note-copy{display:grid;align-content:start;gap:6px;padding:12px 10px 10px}
-.g-note-copy time{color:var(--md-on-surface-variant);font:500 12px/1.4 var(--mono)}
-.g-note-copy strong{font-weight:600;line-height:1.5}
-.g-note-copy small{color:var(--md-primary);font-size:13px;font-weight:600}
+.g-note-copy time{color:var(--md-on-surface-variant);font:700 12px/1.4 var(--mono)}
+.g-note-copy strong{font-weight:700;line-height:1.5}
+.g-note-copy small{color:var(--md-primary);font-size:13px;font-weight:700}
 /* M3 のテキストボタン */
-.g-more{display:inline-flex;align-items:center;gap:6px;height:40px;margin-top:16px;padding:0 16px 0 12px;border-radius:var(--r-full);color:var(--md-primary);font:600 14px/20px var(--font);text-decoration:none}
+.g-more{display:inline-flex;align-items:center;gap:6px;height:40px;margin-top:16px;padding:0 16px 0 12px;border-radius:var(--r-full);color:var(--md-primary);font:700 14px/20px var(--font);text-decoration:none}
 .g-more .g-ico{transition:translate .45s var(--spring)}
 .g-more:hover .g-ico{translate:3px 0}
 .g-repos{display:grid;gap:2px;padding:4px}
 .g-repos a{display:grid;gap:2px;padding:14px 18px;border-radius:var(--r-tile);corner-shape:var(--corner);text-decoration:none}
-.g-repos strong{font-weight:600}
-.g-repos small{color:var(--md-on-surface-variant);font:500 12px/1.6 var(--mono)}
+.g-repos strong{font-weight:700}
+.g-repos small{color:var(--md-on-surface-variant);font:700 12px/1.6 var(--mono)}
 
 /* これから: カード。番号は tertiary container のタイル */
 .g-nexts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .g-next{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;height:100%;padding:12px 20px 12px 12px;text-decoration:none;transition:box-shadow .2s var(--f-ease),translate .3s var(--f-decelerate)}
 .g-next:hover .g-next-go{translate:3px 0;color:var(--md-on-surface)}
-.g-next-num{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);font:600 15px/1 var(--mono)}
+.g-next-num{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);font:700 15px/1 var(--mono)}
 .g-next-copy{display:grid;min-width:0}
-.g-next-copy strong{font-weight:600}
+.g-next-copy strong{font-weight:700}
 /* 準備中: 点線のふちだけの、静かな枠 */
 .g-next.is-soon{border:1px dashed var(--md-outline-variant);background:transparent;box-shadow:none}
 .g-next.is-soon .g-next-num{background:var(--tile);color:var(--md-on-surface-variant)}
-.g-next.is-soon strong{color:var(--md-on-surface-variant);font:500 13px/1.8 var(--mono);letter-spacing:.12em}
+.g-next.is-soon strong{color:var(--md-on-surface-variant);font:700 13px/1.8 var(--mono);letter-spacing:.12em}
 /* カードのリンク: カーソルを当てると浮き（Fluent の影が1段深く）、押すと沈む */
 @media(hover:hover){
 .g-note:hover,.g-next:not(.is-soon):hover{translate:0 -2px;box-shadow:var(--f-shadow8)}
@@ -290,7 +291,7 @@ ul,ol{padding:0;list-style:none}
 /* いちばん下 */
 .g-footer{margin-top:clamp(72px,10vw,120px);border-top:1px solid var(--stroke);background:var(--md-surface-low)}
 .g-footer-inner{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;padding-block:36px 48px}
-.g-footer-name{margin-top:6px;font:600 1.375rem/1.4 var(--font-display)}
+.g-footer-name{margin-top:6px;font:800 1.375rem/1.4 var(--font-display)}
 .g-footer-line{color:var(--md-on-surface-variant);font-size:14px}
 .g-footer-nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .g-footer-nav a{color:var(--md-on-surface-variant);font-size:14px;text-decoration:none}
@@ -338,7 +339,7 @@ ul,ol{padding:0;list-style:none}
 .g-tab-icon .g-ico{grid-area:1 / 1;width:22px;height:22px;transition:opacity .18s linear,scale .5s var(--spring),visibility 0s .2s}
 .g-tab-icon .g-ico-filled,.g-tabbar a[aria-current="true"] .g-ico-regular{opacity:0;scale:.5;visibility:hidden}
 .g-tabbar a[aria-current="true"] .g-ico-filled{opacity:1;scale:1;visibility:visible;transition-delay:.05s,.05s,0s}
-.g-tab-label{display:block;max-height:16px;overflow:hidden;font:500 12px/16px var(--font);letter-spacing:.01em;transition:max-height .55s var(--spring),opacity .2s linear,translate .55s var(--spring)}
+.g-tab-label{display:block;max-height:16px;overflow:hidden;font:700 12px/16px var(--font);letter-spacing:.01em;transition:max-height .55s var(--spring),opacity .2s linear,translate .55s var(--spring)}
 .g-tabbar.is-min .g-tabbar-inner{width:min(320px,100% - 24px);height:48px}
 .g-tabbar.is-min a{row-gap:0}
 .g-tabbar.is-min .g-tab-label{max-height:0;opacity:0;translate:0 -6px}
