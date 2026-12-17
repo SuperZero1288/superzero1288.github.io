@@ -17,7 +17,13 @@
     bing: {label: 'Bing', action: 'https://www.bing.com/search', parameter: 'q', icon: '/assets/search-engines/official/bing.svg'},
     mojeek: {label: 'Mojeek', action: 'https://www.mojeek.com/search', parameter: 'q', icon: '/assets/search-engines/official/mojeek.svg'},
   };
-  const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+  // ガジェット向けの見た目（theme.js が <html> に g-look を付ける）では、/g/ と同じ Fluent System Icons にする
+  const gLook = document.documentElement.classList.contains('g-look');
+  const icon = (material, fluent) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${gLook ? fluent : material}"/></svg>`;
+  const CLOSE_ICON = icon('M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z', 'M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06');
+  const SEARCH_ICON = icon('M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z', 'M10 2.75a7.25 7.25 0 0 1 5.63 11.82l4.9 4.9a.75.75 0 0 1-.98 1.13l-.08-.07-4.9-4.9A7.25 7.25 0 1 1 10 2.75m0 1.5a5.75 5.75 0 1 0 0 11.5 5.75 5.75 0 0 0 0-11.5');
+  const GO_ICON = icon('M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z', 'M13.27 5.22a.75.75 0 0 1 1.06.05l6 6.5a.75.75 0 0 1 0 1.02l-6 6.5a.75.75 0 1 1-1.1-1.02l4.83-5.23H4.75a.75.75 0 0 1 0-1.5h13.31l-4.84-5.23a.75.75 0 0 1 .05-1.06');
+  const ADD_ICON = icon('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z', 'M12 4.25c.41 0 .75.34.75.75v6.25H19a.75.75 0 0 1 0 1.5h-6.25V19a.75.75 0 0 1-1.5 0v-6.25H5a.75.75 0 0 1 0-1.5h6.25V5c0-.41.34-.75.75-.75');
 
   /* ---------- ツールバーのボタン ---------- */
   const button = document.createElement('button');
@@ -28,7 +34,7 @@
   button.setAttribute('aria-label', '新しいタブを開く');
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-expanded', 'false');
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></svg>';
+  button.innerHTML = SEARCH_ICON;
   group.append(button);
 
   /* ---------- 検索ダイアログ ---------- */
@@ -45,7 +51,7 @@
 <div class="search-box">
 <span class="search-engine-mark" aria-hidden="true"><img class="search-engine-icon" src="${ENGINES.google.icon}" alt=""></span>
 <input type="search" name="q" placeholder="Googleで検索" aria-label="Googleで検索" autocomplete="off" enterkeyhint="search">
-<button class="search-submit" type="submit" aria-label="検索を実行"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+<button class="search-submit" type="submit" aria-label="検索を実行">${GO_ICON}</button>
 </div>
 <div class="search-options">
 <label class="search-engine"><span>検索エンジン</span>
@@ -58,7 +64,7 @@
 <section class="search-bookmarks" aria-labelledby="bookmarksTitle">
 <div class="search-bookmarks-head">
 <div><p class="eyebrow">SHORTCUTS</p><h3 id="bookmarksTitle">ブックマーク</h3></div>
-<button class="search-bookmark-add" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>追加</button>
+<button class="search-bookmark-add" type="button" aria-expanded="false">${ADD_ICON}追加</button>
 </div>
 <form class="search-bookmark-editor" hidden>
 <label><span>名前</span><input name="bookmarkName" maxlength="40" autocomplete="off" placeholder="サイト名" required></label>

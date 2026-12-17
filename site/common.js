@@ -1,9 +1,12 @@
 // ZERO — すべてのページで使う共通の動き
 // ダーク/ライトとテーマカラー、スナックバー、ロード画面、時計とカレンダー、浮かぶツールバー、背景の図形。
 // トップページ以外では、ツールバー・背景・スナックバーをここで差し込みます。
+// 下のページがガジェット向け（/g/）の見た目のとき（theme.js が <html> に g-look を付ける）は、/g/ に合わせて
+// 背景の図形とテーマカラーのボタンを出さず、アイコンは Fluent のもの、ダーク/ライトは /g/ と同じ保存場所と演出にします。
 (() => {
   'use strict';
   const root = document.documentElement;
+  const gLook = root.classList.contains('g-look');
   const $ = (id) => document.getElementById(id);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(pointer: fine)');
@@ -22,13 +25,22 @@
 
   /* ---------- 下のページ用に、ツールバー・背景・スナックバーを用意する ---------- */
   const ICON_HOME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>';
+  // ガジェット向けの見た目で使う、Fluent System Icons（Regular）
+  const G_ICONS = {
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.55 2.53a2.25 2.25 0 0 1 2.9 0l6.75 5.7c.5.42.8 1.05.8 1.71v9.31c0 .97-.78 1.75-1.75 1.75h-3.5c-.97 0-1.75-.78-1.75-1.75v-5a.25.25 0 0 0-.25-.25h-3.5a.25.25 0 0 0-.25.25v5c0 .97-.78 1.75-1.75 1.75h-3.5C3.78 21 3 20.22 3 19.25V9.94c0-.66.3-1.29.8-1.71zm1.93 1.15a.75.75 0 0 0-.96 0l-6.75 5.7a.75.75 0 0 0-.27.56v9.31c0 .14.11.25.25.25h3.5c.14 0 .25-.11.25-.25v-5c0-.97.78-1.75 1.75-1.75h3.5c.97 0 1.75.78 1.75 1.75v5c0 .14.11.25.25.25h3.5c.14 0 .25-.11.25-.25V9.94a.75.75 0 0 0-.27-.57z"/></svg>',
+    sun: '<path d="M12 2c.41 0 .75.34.75.75v1.5a.75.75 0 0 1-1.5 0v-1.5c0-.41.34-.75.75-.75m0 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10m0-1.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7m9.25-2.75a.75.75 0 0 0 0-1.5h-1.5a.75.75 0 0 0 0 1.5zM12 19c.41 0 .75.34.75.75v1.5a.75.75 0 0 1-1.5 0v-1.5c0-.41.34-.75.75-.75m-7.75-6.25a.75.75 0 0 0 0-1.5h-1.5a.75.75 0 0 0 0 1.5zm-.03-8.53c.3-.3.77-.3 1.06 0l1.5 1.5a.75.75 0 0 1-1.06 1.06l-1.5-1.5a.75.75 0 0 1 0-1.06m1.06 15.56a.75.75 0 1 1-1.06-1.06l1.5-1.5a.75.75 0 1 1 1.06 1.06zm14.5-15.56a.75.75 0 0 0-1.06 0l-1.5 1.5a.75.75 0 0 0 1.06 1.06l1.5-1.5c.3-.3.3-.77 0-1.06m-1.06 15.56a.75.75 0 1 0 1.06-1.06l-1.5-1.5a.75.75 0 1 0-1.06 1.06z"/>',
+    moon: '<path d="M20.03 17a10 10 0 0 1-16.9.68.75.75 0 0 1 .36-1.13c3.77-1.35 5.79-2.91 6.96-5.15 1.23-2.35 1.55-4.93.69-8.46A.75.75 0 0 1 11.9 2 10 10 0 0 1 20.03 17m-8.25-4.9c-1.25 2.39-3.31 4.1-6.82 5.5a8.5 8.5 0 0 0 13.77-1.35 8.5 8.5 0 0 0-5.9-12.63c.64 3.39.22 6.05-1.05 8.48"/>',
+    // ページに書いてある Material のアイコン（左向きの矢印・再読み込み）を置きかえる
+    'M20 11H7.83': 'M10.73 5.22a.75.75 0 0 1 .05 1.06L5.94 11.5h13.31a.75.75 0 0 1 0 1.5H5.94l4.84 5.22a.75.75 0 1 1-1.1 1.02l-6-6.5a.75.75 0 0 1 0-1.02l6-6.5a.75.75 0 0 1 1.05-.05',
+    'M17.65 6.35': 'M12 4.5a7.5 7.5 0 1 0 7.42 6.4.75.75 0 0 1 1.49-.2A9 9 0 1 1 18 5.29V4.25a.75.75 0 0 1 1.5 0v3.5c0 .41-.34.75-.75.75h-3.5a.75.75 0 0 1 0-1.5h1.6A7.47 7.47 0 0 0 12 4.5',
+  };
   const ICON_PALETTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01a1.5 1.5 0 0 1 1.13-2.49H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8Zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>';
   const insertAfterSkipLink = (html) => {
     const skip = document.querySelector('.skip-link');
     if (skip) skip.insertAdjacentHTML('afterend', html);
     else document.body.insertAdjacentHTML('afterbegin', html);
   };
-  if (!document.querySelector('.stage')) {
+  if (!gLook && !document.querySelector('.stage')) {
     insertAfterSkipLink(`<div class="stage stage-page" aria-hidden="true"><div class="stage-shapes" id="stageShapes">
 <span class="stage-shape s-cookie" style="--depth:-0.7"></span><span class="stage-shape s-clover" style="--depth:1.1"></span>
 <span class="stage-shape s-burst" style="--depth:0.6"></span><span class="stage-shape s-flower" style="--depth:-1.2"></span>
@@ -37,7 +49,7 @@
   }
   if (!$('toolbar')) {
     insertAfterSkipLink(`<header class="toolbar" id="toolbar" aria-label="ツールバー">
-<div class="toolbar-group"><a class="icon-btn" href="/v/" data-home aria-label="トップページへ戻る" title="トップページ">${ICON_HOME}</a></div>
+<div class="toolbar-group"><a class="icon-btn" href="/v/" data-home aria-label="トップページへ戻る" title="トップページ">${gLook ? G_ICONS.home : ICON_HOME}</a></div>
 <div class="clock-wrap" id="clockWrap">
 <button class="clock" id="clock" type="button" aria-describedby="clockHint">--:--</button>
 <span class="visually-hidden" id="clockHint">押すと12時間表示と24時間表示を切り替えます。下矢印キーでカレンダーを開きます。</span>
@@ -48,13 +60,19 @@
 </div>
 </div>
 <div class="toolbar-group">
-<button class="icon-btn" id="hueButton" type="button" aria-label="テーマカラーを切り替える" title="テーマカラー">${ICON_PALETTE}</button>
+<button class="icon-btn" id="hueButton" type="button" aria-label="テーマカラーを切り替える" title="テーマカラー"${gLook ? ' hidden' : ''}>${ICON_PALETTE}</button>
 <button class="icon-btn" id="themeButton" type="button" aria-label="ダークモードにする" title="ダーク/ライト"><svg viewBox="0 0 24 24" aria-hidden="true" id="themeIcon"></svg></button>
 </div>
 </header>`);
   }
   if (!$('snackbar')) document.body.insertAdjacentHTML('beforeend', '<div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>');
   pointHomeLinks();
+  if (gLook) {
+    document.querySelectorAll('svg > path:only-child').forEach((path) => {
+      const fluent = Object.entries(G_ICONS).find(([prefix]) => prefix.startsWith('M') && path.getAttribute('d')?.startsWith(prefix));
+      if (fluent) path.setAttribute('d', fluent[1]);
+    });
+  }
 
   /* ---------- スナックバー ---------- */
   const snackbar = $('snackbar');
@@ -76,6 +94,8 @@
   ];
   // 試作版（/next/）のころから同じ保存場所を使い、選んだ設定を引き継ぎます。
   const STORAGE_KEY = 'zero-next-appearance';
+  // ガジェット向けの見た目のときは、/g/ と同じ保存場所（ダークかライトだけ）
+  const GADGET_THEME_KEY = 'zero-gadget-theme';
   const readAppearance = () => {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
   };
@@ -88,16 +108,17 @@
   const themeButton = $('themeButton');
   const syncThemeUi = () => {
     const dark = isDark();
-    $('themeIcon').innerHTML = dark ? SUN : MOON;
+    $('themeIcon').innerHTML = gLook ? (dark ? G_ICONS.sun : G_ICONS.moon) : (dark ? SUN : MOON);
     themeButton.setAttribute('aria-label', dark ? 'ライトモードにする' : 'ダークモードにする');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', gLook ? (dark ? '#101418' : '#f7f9ff') : getComputedStyle(document.body).backgroundColor);
   };
   const announceAppearance = () => dispatchEvent(new CustomEvent('zero:appearancechange', {detail: getAppearance()}));
   const setMode = (mode, {silent = false} = {}) => {
     const next = mode === 'toggle' ? (isDark() ? 'light' : 'dark') : mode;
     if (next !== 'dark' && next !== 'light') return false;
     root.dataset.theme = next;
-    saveAppearance({mode: next});
+    if (gLook) { try { localStorage.setItem(GADGET_THEME_KEY, next); } catch {} }
+    else saveAppearance({mode: next});
     requestAnimationFrame(() => { syncThemeUi(); announceAppearance(); });
     if (!silent) notify(next === 'dark' ? 'ダークモード' : 'ライトモード');
     return true;
@@ -162,11 +183,32 @@
     return next;
   };
   hueButton.addEventListener('animationend', () => hueButton.classList.remove('is-spinning'));
-  themeButton.addEventListener('click', () => setMode('toggle'));
+  // ガジェット向けの見た目では /g/ と同じく、ボタンの場所から新しい色が円で広がる（View Transitions）
+  const playThemeMorph = () => {
+    if (!gLook || !document.startViewTransition || reducedMotion.matches || document.hidden) { setMode('toggle'); return; }
+    const rect = themeButton.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('g-theme-morph');
+    const transition = document.startViewTransition(() => { setMode('toggle'); syncThemeUi(); });
+    transition.ready.then(() => root.animate(
+      {clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`]},
+      {duration: 560, easing: 'cubic-bezier(.2,0,0,1)', pseudoElement: '::view-transition-new(root)'},
+    )).catch(() => {});
+    transition.finished.catch(() => {}).finally(() => root.classList.remove('g-theme-morph'));
+  };
+  themeButton.addEventListener('click', playThemeMorph);
   prefersDark.addEventListener('change', () => { syncThemeUi(); announceAppearance(); });
   hueButton.addEventListener('click', () => setHue(HUES[(HUES.indexOf(currentHue()) + 1) % HUES.length].hue, {origin: hueButton}));
   // 別のタブで設定を変えたときも合わせる
   addEventListener('storage', (event) => {
+    if (gLook) {
+      if (event.key !== GADGET_THEME_KEY) return;
+      root.dataset.theme = event.newValue === 'light' ? 'light' : 'dark';
+      requestAnimationFrame(() => { syncThemeUi(); announceAppearance(); });
+      return;
+    }
     if (event.key !== STORAGE_KEY) return;
     const saved = readAppearance();
     if (saved.mode === 'light' || saved.mode === 'dark') root.dataset.theme = saved.mode;
@@ -357,6 +399,26 @@
       parallaxFrame = 0;
     });
   }, {passive: true});
+
+  /* ---------- M3 の波紋（ガジェット向けの見た目のとき）: 押した場所から広がる ---------- */
+  const PRESSABLE = '.btn,.icon-btn,.clock,.text-link,.link-row,.note-card,.repo-list a,.empty-card,.article-card,.search-submit,.search-recent-chip,.search-bookmark a,.search-bookmark-add,.catalog-back-button:not(:disabled),.catalog-breadcrumbs button,.catalog-refresh-button,.catalog-category-card,.catalog-item-card,.catalog-retry-button,.catalog-primary-link,.catalog-repo-link,.catalog-download-link,.article-embed-card,.legacy-door';
+  if (gLook) document.addEventListener('pointerdown', (event) => {
+    const host = event.target.closest?.(PRESSABLE);
+    if (!host || reducedMotion.matches || event.button > 0) return;
+    const rect = host.getBoundingClientRect();
+    const size = Math.hypot(rect.width, rect.height) * 2;
+    const ripple = document.createElement('span');
+    ripple.className = 'g-ripple';
+    ripple.setAttribute('aria-hidden', 'true');
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${event.clientX - rect.left - size / 2}px;top:${event.clientY - rect.top - size / 2}px`;
+    host.append(ripple);
+    const release = () => {
+      ripple.classList.add('is-out');
+      setTimeout(() => ripple.remove(), 320);
+    };
+    addEventListener('pointerup', release, {once: true});
+    addEventListener('pointercancel', release, {once: true});
+  });
 
   /* ---------- スクロールで登場 ---------- */
   const revealItems = document.querySelectorAll('.reveal');

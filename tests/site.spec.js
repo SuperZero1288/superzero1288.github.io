@@ -2326,3 +2326,150 @@ test('the gadget homepage remembers the chosen theme and the other pages lead ba
   await expect(page.locator('#toolbar a[data-home]')).toHaveAttribute('href', '/v/');
   await expect(page.locator('.page-footer a[data-home]')).toHaveAttribute('href', '/v/');
 });
+
+// 下のページ（リンク集・note記事・アセット配布・404）は、来たほうのトップページの見た目で表示する（アドレスは同じ）
+const sharedPages = ['/links.html', '/blog/', '/blog/n8d41d4a76214.html', '/vrchat-assets/', '/404.html'];
+const lookOf = (page) => page.evaluate(() => ({
+  look: document.documentElement.classList.contains('g-look') ? 'g' : 'v',
+  // 使わないほうの見た目の CSS は止まっている
+  active: [...document.querySelectorAll('link[data-look]')].filter((link) => link.media !== 'not all').map((link) => link.dataset.look),
+  home: sessionStorage.getItem('zero-home'),
+}));
+
+for (const width of [390, 1440]) {
+  for (const theme of ['dark', 'light']) {
+    for (const url of sharedPages) {
+      test(`after the gadget homepage, ${url} uses the Prism theme at ${width}px (${theme})`, async ({page}) => {
+        await page.setViewportSize({width, height: 900});
+        await page.emulateMedia({colorScheme: 'light'});
+        await page.addInitScript((value) => {
+          sessionStorage.setItem('zero-home', 'g');
+          if (value === 'light') localStorage.setItem('zero-gadget-theme', 'light');
+        }, theme);
+        await mockNetwork(page);
+        await ready(page, url);
+        expect(await lookOf(page)).toEqual({look: 'g', active: ['g', 'g'], home: 'g'});
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(theme === 'dark' ? 'rgb(16, 20, 24)' : 'rgb(247, 249, 255)');
+        await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', theme === 'dark' ? '#101418' : '#f7f9ff');
+        // /g/ にない、背景の図形・テーマカラーのボタン・ロード画面は出さない。検索と時計はそのまま
+        await expect(page.locator('.stage')).toHaveCount(0);
+        await expect(page.locator('#hueButton')).toBeHidden();
+        await expect(page.locator('#searchButton')).toBeVisible();
+        await expect(page.locator('#clock')).toBeVisible();
+        await expect(page.locator('#toolbar a[data-home]')).toHaveAttribute('href', '/g/');
+        // 後ろが透けてぼけるガラスは、画面に浮かぶツールバーだけ
+        expect(await page.locator('body *').evaluateAll((items) => items.filter((item) => item.checkVisibility() && getComputedStyle(item).backdropFilter !== 'none').map((item) => item.id || item.className))).toEqual(['toolbar']);
+        // 形の飾り（M3 Expressive の図形）は使わない
+        expect(await page.locator('body *').evaluateAll((items) => items.filter((item) => item.checkVisibility() && /polygon/.test(getComputedStyle(item).clipPath)).map((item) => item.className))).toEqual([]);
+        // 文字はすべて太字（700 以上）で、ページの名前は 800
+        expect(await page.locator('body *').evaluateAll((items) => items
+          .filter((item) => item.checkVisibility() && [...item.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()))
+          .filter((item) => Number(getComputedStyle(item).fontWeight) < 700)
+          .map((item) => `${item.tagName.toLowerCase()}.${item.className}`))).toEqual([]);
+        expect(await page.locator('h1').evaluate((title) => getComputedStyle(title).fontWeight)).toBe('800');
+        await expectNoHorizontalOverflow(page);
+        expect(await audit(page)).toEqual([]);
+      });
+    }
+  }
+}
+
+test('a shared page picks its look from ?g / ?v, then the address of a 404, then the homepage last opened in this tab', async ({page}) => {
+  const notFound = fs.readFileSync(path.join(rootPath, '404.html'), 'utf8');
+  await mockNetwork(page);
+  await page.route(/\/[gv]\/no-such-page\/$/, (route) => route.fulfill({status: 404, contentType: 'text/html; charset=utf-8', body: notFound}));
+  // 何も開いていないタブでは、VRChat向けの見た目
+  await ready(page, '/links.html');
+  expect(await lookOf(page)).toEqual({look: 'v', active: ['v', 'v', 'v', 'v'], home: null});
+  await expect(page.locator('#hueButton')).toBeVisible();
+  // ?g で、ガジェット向けに。このタブで覚えて、ほかのページも同じ見た目になる
+  await ready(page, '/links.html?g');
+  expect(await lookOf(page)).toEqual({look: 'g', active: ['g', 'g'], home: 'g'});
+  await ready(page, '/blog/');
+  expect(await lookOf(page)).toEqual({look: 'g', active: ['g', 'g'], home: 'g'});
+  await expect(page.locator('.page-actions a[data-home]').first()).toHaveAttribute('href', '/g/#content');
+  // ?v で、VRChat向けに戻す
+  await ready(page, '/vrchat-assets/?v');
+  expect(await lookOf(page)).toEqual({look: 'v', active: ['v', 'v', 'v', 'v', 'v'], home: 'v'});
+  await ready(page, '/404.html');
+  expect((await lookOf(page)).look).toBe('v');
+  // 404 は、アドレスが /g/… なら、覚えている見た目よりそちらを優先する
+  await ready(page, '/g/no-such-page/');
+  expect(await lookOf(page)).toEqual({look: 'g', active: ['g', 'g'], home: 'g'});
+  await expect(page.locator('#toolbar a[data-home]')).toHaveAttribute('href', '/g/');
+  await ready(page, '/v/no-such-page/');
+  expect(await lookOf(page)).toEqual({look: 'v', active: ['v', 'v', 'v', 'v'], home: 'v'});
+  // /g/ を開くと、そのあとのページはガジェット向け。/v/ を開くと VRChat向け
+  await ready(page, '/g/');
+  await ready(page, '/vrchat-assets/');
+  expect((await lookOf(page)).look).toBe('g');
+  await ready(page, '/v/');
+  await expect(page.locator('html')).not.toHaveClass(/g-look/);
+  await ready(page, '/links.html');
+  expect((await lookOf(page)).look).toBe('v');
+});
+
+test('the app list keeps its own look after the gadget homepage', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark'});
+  await page.addInitScript(() => {
+    sessionStorage.setItem('zero-home', 'g');
+    localStorage.setItem('zero-gadget-theme', 'light');
+  });
+  await mockNetwork(page);
+  await ready(page, '/apps/');
+  await expect(page.locator('html')).not.toHaveClass(/g-look/);
+  // ダーク/ライトも、/v/ と同じ設定のまま（ガジェット向けの設定は使わない）
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#hueButton')).toBeVisible();
+  await expect(page.locator('#toolbar a[data-home]')).toHaveAttribute('href', '/g/');
+});
+
+test('in the gadget look, the theme button of a shared page uses the gadget homepage setting and its circle reveal', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark'});
+  await mockNetwork(page);
+  await ready(page, '/blog/n8d41d4a76214.html?g');
+  const button = page.locator('#themeButton');
+  await expect(button).toHaveAccessibleName('ライトモードにする');
+  await expect(page.locator('#themeIcon path')).toHaveAttribute('d', /^M12 2c\.41/);
+  await page.evaluate(() => {
+    window.__morph = false;
+    new MutationObserver(() => { if (document.documentElement.classList.contains('g-theme-morph')) window.__morph = true; })
+      .observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+  });
+  await button.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(button).toHaveAccessibleName('ダークモードにする');
+  expect(await page.evaluate(() => window.__morph)).toBe(true);
+  await expect(page.locator('html')).not.toHaveClass(/g-theme-morph/);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f7f9ff');
+  expect(await page.evaluate(() => [localStorage.getItem('zero-gadget-theme'), localStorage.getItem('zero-next-appearance')])).toEqual(['light', null]);
+  // /g/ もライトになり、VRChat向けの見た目のページはダークのまま
+  await ready(page, '/g/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await ready(page, '/links.html?v');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('in the gadget look, pressing a link row spreads a ripple from the pointer', async ({page}) => {
+  await mockNetwork(page);
+  await ready(page, '/links.html?g');
+  const row = page.locator('.link-row').first();
+  const box = await row.boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 20);
+  await expect.poll(() => row.evaluate((item) => getComputedStyle(item, '::after').opacity)).toBe('0.08');
+  await page.mouse.down();
+  await expect(row.locator('.g-ripple')).toHaveCount(1);
+  await page.mouse.up();
+  await expect(row.locator('.g-ripple')).toHaveCount(0);
+});
+
+test('the note sync script writes new articles with both looks', () => {
+  const script = fs.readFileSync(path.join(rootPath, 'scripts/sync-note.mjs'), 'utf8');
+  for (const file of ['blog/n8d41d4a76214.html', 'blog/n2047bebac9f0.html']) {
+    const page = fs.readFileSync(path.join(rootPath, file), 'utf8');
+    const head = (html) => html.slice(html.indexOf('<link rel="preconnect"'), html.indexOf('</head>'));
+    expect(head(page), file).toBe(head(script.slice(script.indexOf('function articleDocument'))));
+  }
+  expect(script).toContain('/site/gadget-pages.css?v=');
+});

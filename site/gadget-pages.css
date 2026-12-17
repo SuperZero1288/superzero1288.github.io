@@ -1,0 +1,557 @@
+/* ぜろくんでんせつ — 下のページ（リンク集・note記事・アセット配布・404）の、ガジェット向け（/g/）の見た目
+   /g/ のテーマ「Prism」（Material 3・Fluent 2・Liquid Glass を溶かしたもの）を、下のページにも使います。
+   - どちらの見た目にするかは site/theme.js が表示する前に決めます。来たほうのトップページ（このタブで最後に開いたほう）に合わせ、
+     ガジェット向けのときは <html> に g-look を付けて、VRChat向けの CSS（data-look="v"）を止めます
+   - ここに書くものは、すべて .g-look の中だけに効きます（JavaScript が使えないときは何も変わりません）
+   - ガラス（後ろが透けてぼける）は、画面に浮かぶ上のツールバーだけ。カードは不透明な面に、Fluent の 1px の縁と影
+   - 文字はすべて太字（700）で、見出しは 800。色・角・影・動きの値は g/gadget.css と同じ */
+
+/* ===== 色と材料（g/gadget.css と同じ値） ===== */
+.g-look{
+color-scheme:dark;
+--md-primary:#9accfa;
+--md-on-primary:#003352;
+--md-primary-container:#094a72;
+--md-on-primary-container:#cde5ff;
+--md-secondary-container:#394857;
+--md-on-secondary-container:#d4e4f6;
+--md-tertiary-container:#4f4061;
+--md-on-tertiary-container:#eddcff;
+--md-error-container:#93000a;
+--md-on-error-container:#ffdad6;
+--md-surface:#101418;
+--md-surface-low:#181c20;
+--md-surface-container:#1c2024;
+--md-surface-high:#272a2e;
+--md-surface-highest:#313539;
+--md-on-surface:#e0e2e8;
+--md-on-surface-variant:#c2c7cf;
+--md-outline:#8c9198;
+--md-outline-variant:#42474e;
+--md-inverse-surface:#e0e2e8;
+--md-inverse-on-surface:#2d3135;
+--md-standard:cubic-bezier(.2,0,0,1);
+--md-decelerate:cubic-bezier(.05,.7,.1,1);
+--f-shadow2:0 0 2px rgb(0 0 0 / .24),0 1px 2px rgb(0 0 0 / .28);
+--f-shadow8:0 0 2px rgb(0 0 0 / .24),0 4px 8px rgb(0 0 0 / .28);
+--f-shadow16:0 0 2px rgb(0 0 0 / .24),0 8px 16px rgb(0 0 0 / .28);
+--f-shadow28:0 0 8px rgb(0 0 0 / .24),0 14px 28px rgb(0 0 0 / .28);
+--f-ease:cubic-bezier(.33,0,.67,1);
+--f-decelerate:cubic-bezier(.1,.9,.2,1);
+--spring:linear(0,.012,.048 2.6%,.18 5.6%,.5 11%,.74 16%,.9 21%,.99 26%,1.03 31%,1.042 36%,1.036 42%,1.016 52%,1.002 64%,.997 78%,1);
+--r-chip:8px;
+--r-tile:12px;
+--r-card:16px;
+--r-full:9999px;
+--corner:superellipse(1.5);
+--card:var(--md-surface-container);
+--tile:var(--md-surface-high);
+--stroke:rgb(255 255 255 / .07);
+--bar:rgb(28 32 36 / .72);
+--bar-stroke:rgb(255 255 255 / .09);
+--bar-filter:blur(20px) saturate(1.8);
+--scrim:rgb(0 0 0 / .5);
+--focus:#ffffff;
+--font:'Segoe UI Variable Text','Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,'Noto Sans JP',sans-serif;
+--font-display:'Segoe UI Variable Display','Segoe UI Variable','Segoe UI',-apple-system,BlinkMacSystemFont,'SF Pro Display',Roboto,'Noto Sans JP',sans-serif;
+--mono:'Cascadia Mono',ui-monospace,'SF Mono','Roboto Mono',Menlo,monospace;
+scroll-behavior:smooth;
+scroll-padding-top:96px;
+-webkit-text-size-adjust:100%;
+background:var(--md-surface)
+}
+.g-look[data-theme="light"]{
+color-scheme:light;
+--md-primary:#2d628b;
+--md-on-primary:#ffffff;
+--md-primary-container:#cde5ff;
+--md-on-primary-container:#094a72;
+--md-secondary-container:#d4e4f6;
+--md-on-secondary-container:#394857;
+--md-tertiary-container:#eddcff;
+--md-on-tertiary-container:#4f4061;
+--md-error-container:#ffdad6;
+--md-on-error-container:#93000a;
+--md-surface:#f7f9ff;
+--md-surface-low:#f1f4f9;
+--md-surface-container:#ebeef3;
+--md-surface-high:#e6e8ee;
+--md-surface-highest:#e0e2e8;
+--md-on-surface:#181c20;
+--md-on-surface-variant:#42474e;
+--md-outline:#72787e;
+--md-outline-variant:#c2c7cf;
+--md-inverse-surface:#2d3135;
+--md-inverse-on-surface:#eef1f6;
+--f-shadow2:0 0 2px rgb(0 0 0 / .12),0 1px 2px rgb(0 0 0 / .14);
+--f-shadow8:0 0 2px rgb(0 0 0 / .12),0 4px 8px rgb(0 0 0 / .14);
+--f-shadow16:0 0 2px rgb(0 0 0 / .12),0 8px 16px rgb(0 0 0 / .14);
+--f-shadow28:0 0 8px rgb(0 0 0 / .12),0 14px 28px rgb(0 0 0 / .14);
+--card:#ffffff;
+--tile:var(--md-surface-container);
+--stroke:rgb(0 0 0 / .08);
+--bar:rgb(255 255 255 / .86);
+--bar-stroke:rgb(0 0 0 / .08);
+--scrim:rgb(0 0 0 / .32);
+--focus:#000000
+}
+
+/* ===== 基本 ===== */
+.g-look *,.g-look *::before,.g-look *::after{box-sizing:border-box}
+.g-look body{margin:0;min-height:100vh;background:var(--md-surface);color:var(--md-on-surface);font:700 16px/1.7 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background-color .3s var(--f-ease),color .3s var(--f-ease)}
+.g-look img{display:block;max-width:100%}
+.g-look a{color:inherit}
+.g-look svg{fill:currentColor}
+.g-look button{font:inherit;color:inherit}
+.g-look [hidden]{display:none!important}
+/* フォーカス: Fluent の二重の輪（外側2px・内側は1pxのすき間） */
+.g-look :focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.g-look .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.g-look .skip-link{position:fixed;left:16px;top:-80px;z-index:200;padding:10px 20px;background:var(--md-primary);color:var(--md-on-primary);border-radius:var(--r-full);font-weight:700;text-decoration:none}
+.g-look .skip-link:focus{top:16px}
+/* /v/ の背景の図形とロード画面は、/g/ にはないので出さない */
+.g-look .stage,.g-look .site-loader{display:none}
+.g-look main{position:relative;z-index:1}
+/* 小さな見出し: M3 の label-small を大文字で */
+.g-look .eyebrow{margin:0;color:var(--md-on-surface-variant);font:700 11px/16px var(--font);letter-spacing:.09em;text-transform:uppercase}
+
+/* ===== M3 の状態レイヤー（ホバー8%・押下12%）と、押した場所から広がる波紋（common.js） ===== */
+.g-look :is(.btn,.icon-btn,.clock,.text-link,.link-row,.note-card,.repo-list a,.empty-card,.article-card,.calendar-day,.search-submit,.search-recent-chip,.search-bookmark a,.search-bookmark-add,.search-bookmark-remove,.catalog-back-button,.catalog-breadcrumbs button,.catalog-refresh-button,.catalog-category-card,.catalog-item-card,.catalog-retry-button,.catalog-primary-link,.catalog-repo-link,.catalog-download-link,.article-embed-card,.legacy-door,.page-footer a){position:relative;isolation:isolate;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.g-look :is(.btn,.icon-btn,.clock,.text-link,.link-row,.note-card,.repo-list a,.empty-card,.article-card,.calendar-day,.search-submit,.search-recent-chip,.search-bookmark a,.search-bookmark-add,.search-bookmark-remove,.catalog-back-button,.catalog-breadcrumbs button,.catalog-refresh-button,.catalog-category-card,.catalog-item-card,.catalog-retry-button,.catalog-primary-link,.catalog-repo-link,.catalog-download-link,.article-embed-card,.legacy-door)::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:currentColor;opacity:0;pointer-events:none;transition:opacity .15s linear}
+@media(hover:hover){
+.g-look :is(.btn,.icon-btn,.clock,.text-link,.link-row,.note-card,.repo-list a,.empty-card,.article-card,.calendar-day,.search-submit,.search-recent-chip,.search-bookmark a,.search-bookmark-add,.search-bookmark-remove,.catalog-back-button:not(:disabled),.catalog-breadcrumbs button,.catalog-refresh-button,.catalog-category-card,.catalog-item-card,.catalog-retry-button,.catalog-primary-link,.catalog-repo-link,.catalog-download-link,.article-embed-card,.legacy-door):hover::after{opacity:.08}
+}
+.g-look :is(.btn,.icon-btn,.clock,.text-link,.link-row,.note-card,.repo-list a,.empty-card,.article-card,.calendar-day,.search-submit,.search-recent-chip,.search-bookmark a,.search-bookmark-add,.search-bookmark-remove,.catalog-back-button:not(:disabled),.catalog-breadcrumbs button,.catalog-refresh-button,.catalog-category-card,.catalog-item-card,.catalog-retry-button,.catalog-primary-link,.catalog-repo-link,.catalog-download-link,.article-embed-card,.legacy-door):is(:focus-visible,:active)::after{opacity:.12}
+.g-look .g-ripple{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.12;pointer-events:none;scale:0;animation:gpRipple .5s var(--md-decelerate) forwards}
+.g-look .g-ripple.is-out{opacity:0;transition:opacity .3s linear}
+@keyframes gpRipple{to{scale:1}}
+
+/* ===== ボタン: M3 の塗りのボタンとトーンのボタン。押すと少し縮み、離すとバネで戻る ===== */
+.g-look .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 24px;border:0;border-radius:var(--r-full);font:700 14px/20px var(--font);letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:box-shadow .2s var(--f-ease),scale .5s var(--spring)}
+.g-look .btn:active{scale:.96;transition-duration:.2s,.12s}
+.g-look .btn svg{width:20px;height:20px;flex:0 0 auto}
+.g-look .btn-filled{background:var(--md-primary);color:var(--md-on-primary)}
+.g-look .btn-tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+@media(hover:hover){.g-look .btn-filled:hover{box-shadow:var(--f-shadow2)}}
+.g-look .icon-btn{display:inline-grid;place-items:center;flex:0 0 auto;width:40px;height:40px;padding:0;border:0;border-radius:var(--r-full);background:none;color:var(--md-on-surface);cursor:pointer}
+.g-look .icon-btn svg{width:22px;height:22px}
+.g-look .icon-btn-tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+/* M3 のテキストボタン */
+.g-look .text-link{display:inline-flex;align-items:center;gap:6px;height:40px;margin:0;padding:0 14px;border-radius:var(--r-full);color:var(--md-primary);font:700 14px/20px var(--font);text-decoration:none;white-space:nowrap}
+
+/* ===== 上に浮かぶツールバー: /g/ の上のバーと同じガラス。下へスクロールすると隠れる（common.js） ===== */
+.g-look .toolbar{position:fixed;top:14px;left:50%;z-index:50;display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;border-radius:var(--r-full);background:var(--bar);-webkit-backdrop-filter:var(--bar-filter);backdrop-filter:var(--bar-filter);box-shadow:inset 0 0 0 1px var(--bar-stroke),var(--f-shadow8);translate:-50% 0;transition:translate .55s var(--spring),opacity .25s var(--f-ease)}
+.g-look .toolbar.is-hidden{translate:-50% calc(-100% - 24px);opacity:0}
+.g-look .toolbar-group{display:flex;gap:2px}
+.g-look .clock-wrap{position:relative}
+/* 時計: トーンのピル。12時間表示でも24時間表示でも同じ幅（数字は等幅） */
+.g-look .clock{flex:0 0 auto;width:112px;height:40px;padding:0 12px;border:0;border-radius:var(--r-full);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font:700 15px/1 var(--font);font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap;text-align:center;cursor:pointer;transition:scale .5s var(--spring)}
+.g-look .clock:active{scale:.96;transition-duration:.12s}
+/* カレンダー: カーソルを当てる・下矢印キーで開く、浮かぶカード（Fluent の深い影） */
+.g-look .calendar{position:absolute;top:calc(100% + 14px);left:50%;width:280px;padding:14px;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--md-surface-container);box-shadow:var(--f-shadow16);opacity:0;visibility:hidden;translate:-50% -6px;scale:.96;transform-origin:50% 0;transition:opacity .15s linear,visibility 0s linear .15s,translate .45s var(--spring),scale .45s var(--spring)}
+.g-look .clock-wrap.is-open .calendar{opacity:1;visibility:visible;translate:-50% 0;scale:1;transition-delay:0s}
+@media(hover:hover){.g-look .clock-wrap:hover .calendar{opacity:1;visibility:visible;translate:-50% 0;scale:1;transition-delay:0s}}
+.g-look .calendar-title{margin:0 0 8px;font:800 15px/1.4 var(--font-display);text-align:center}
+.g-look .calendar-weekdays,.g-look .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.g-look .calendar-weekdays{color:var(--md-on-surface-variant);font:700 11px/2 var(--font)}
+.g-look .calendar-weekdays .sun,.g-look .calendar-day.sun{color:#ffb4ab}
+.g-look .calendar-weekdays .sat,.g-look .calendar-day.sat{color:var(--md-primary)}
+.g-look[data-theme="light"] .calendar-weekdays .sun,.g-look[data-theme="light"] .calendar-day.sun{color:#ba1a1a}
+.g-look .calendar-day{display:grid;place-items:center;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;font:700 13px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
+.g-look .calendar-day.is-today{background:var(--md-primary);color:var(--md-on-primary)}
+
+/* ===== スナックバー: M3 の反転色の帯 ===== */
+.g-look .snackbar{position:fixed;left:50%;bottom:24px;z-index:250;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);box-shadow:var(--f-shadow16);font:700 14px/20px var(--font);opacity:0;visibility:hidden;translate:-50% 16px;transition:opacity .2s linear,visibility .2s,translate .5s var(--spring)}
+.g-look .snackbar.is-visible{opacity:1;visibility:visible;translate:-50% 0}
+
+/* ===== 新しいタブ（検索とブックマーク。site/search.js） ===== */
+.g-look .search-dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 104px);margin:84px auto auto;padding:clamp(18px,3vw,24px);border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--md-surface-container);color:var(--md-on-surface);box-shadow:var(--f-shadow28);overflow-y:auto}
+.g-look .search-dialog[open]{animation:gpDialogIn .35s var(--md-decelerate)}
+.g-look .search-dialog::backdrop{background:var(--scrim)}
+@keyframes gpDialogIn{from{opacity:0;translate:0 -8px;scale:.97}}
+.g-look .search-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.g-look .search-head h2{margin:2px 0 0;font:800 1.375rem/1.35 var(--font-display)}
+.g-look .search-box{display:flex;align-items:center;gap:8px;height:56px;padding:0 6px 0 8px;border-radius:var(--r-full);background:var(--card);box-shadow:inset 0 0 0 1px var(--md-outline);transition:box-shadow .15s linear}
+.g-look .search-box:focus-within{box-shadow:inset 0 0 0 2px var(--md-primary)}
+.g-look .search-engine-mark{display:grid;flex:0 0 auto;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff}
+.g-look .search-engine-mark img{width:22px;height:22px;object-fit:contain}
+.g-look .search-box input{flex:1;min-width:0;height:44px;padding:0 4px;border:0;background:transparent;color:inherit;font:700 16px/1 var(--font);outline:none}
+.g-look .search-submit{display:grid;flex:0 0 auto;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--md-primary);color:var(--md-on-primary);cursor:pointer;transition:scale .5s var(--spring)}
+.g-look .search-submit:active{scale:.92;transition-duration:.12s}
+.g-look .search-submit svg{width:22px;height:22px}
+.g-look .search-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:12px}
+.g-look .search-engine{display:flex;align-items:center;gap:8px;color:var(--md-on-surface-variant);font:700 13px/1 var(--font)}
+.g-look .search-engine select{height:36px;padding:0 14px;border:0;border-radius:var(--r-full);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font:700 14px/1 var(--font);cursor:pointer}
+.g-look .search-open-mode{color:var(--md-on-surface-variant);font:700 12px/1.5 var(--font)}
+.g-look .search-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.g-look .search-recent-label{color:var(--md-on-surface-variant);font:700 11px/16px var(--font);letter-spacing:.09em}
+/* M3 のチップ（角8px・高さ32px・細い縁） */
+.g-look .search-recent-chip{max-width:16em;height:32px;padding:0 12px;border:1px solid var(--md-outline-variant);border-radius:var(--r-chip);corner-shape:var(--corner);background:transparent;color:var(--md-on-surface-variant);font:700 13px/30px var(--font);text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.g-look .search-bookmarks{margin-top:18px;padding-top:16px;border-top:1px solid var(--stroke)}
+.g-look .search-bookmarks-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.g-look .search-bookmarks-head h3{margin:2px 0 0;font:800 1.125rem/1.35 var(--font-display)}
+.g-look .search-bookmark-add{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px 0 12px;border:0;border-radius:var(--r-full);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font:700 14px/1 var(--font);cursor:pointer}
+.g-look .search-bookmark-add svg{width:18px;height:18px}
+.g-look .search-bookmark-add:disabled{opacity:.5;cursor:default}
+.g-look .search-bookmark-editor{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;padding:14px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile)}
+.g-look .search-bookmark-editor label{display:grid;gap:4px;color:var(--md-on-surface-variant);font:700 12px/1.5 var(--font)}
+.g-look .search-bookmark-editor input{height:44px;padding:0 14px;border:0;border-radius:var(--r-chip);background:var(--card);box-shadow:inset 0 0 0 1px var(--md-outline);color:var(--md-on-surface);font:700 15px/1 var(--font)}
+.g-look .search-bookmark-editor input:focus{box-shadow:inset 0 0 0 2px var(--md-primary);outline:none}
+.g-look .search-bookmark-actions{display:flex;grid-column:1 / -1;justify-content:flex-end;gap:8px}
+.g-look .search-bookmark-actions .btn{height:40px;padding:0 20px}
+.g-look .search-bookmark-error{grid-column:1 / -1;margin:0;padding:6px 12px;border-radius:var(--r-chip);background:var(--md-error-container);color:var(--md-on-error-container);font:700 13px/1.5 var(--font)}
+.g-look .search-bookmark-error:empty{display:none}
+.g-look .search-bookmark-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.g-look .search-bookmark{position:relative}
+.g-look .search-bookmark a{display:grid;justify-items:center;gap:4px;padding:14px 10px 12px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile);text-align:center;text-decoration:none}
+.g-look .search-bookmark-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--md-primary-container);color:var(--md-on-primary-container);font:800 1.1rem/1 var(--font-display)}
+.g-look .search-bookmark strong,.g-look .search-bookmark small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-look .search-bookmark strong{font-size:14px}
+.g-look .search-bookmark small{color:var(--md-on-surface-variant);font-size:11px}
+.g-look .search-bookmark-remove{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:var(--md-surface-highest);color:var(--md-on-surface-variant);font-weight:700;cursor:pointer}
+.g-look .search-bookmark-empty{margin:0;color:var(--md-on-surface-variant);font-size:14px}
+
+/* ===== ページの骨組み: /g/ と同じ幅。見出しはカードにせず、ページの上に直接置く ===== */
+.g-look .page-main{width:min(1120px,100% - 40px);margin:0 auto;padding:104px 0 40px}
+.g-look .page-hero{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:clamp(20px,3vw,40px);margin:0 0 clamp(36px,5vw,56px)}
+.g-look .page-hero-copy{display:grid;justify-items:start;gap:12px;min-width:0}
+/* ページの名前: M3 の display-medium の大きさを 800 で。色の付いた言葉は primary の色 */
+.g-look .page-title{margin:0;font:800 clamp(2.25rem,4.8vw,2.8125rem)/1.2 var(--font-display);letter-spacing:-.005em;overflow-wrap:anywhere}
+.g-look .page-title-pop{color:var(--md-primary)}
+.g-look .page-lead{max-width:40em;margin:0;color:var(--md-on-surface-variant);font-size:clamp(1rem,1.8vw,1.125rem)}
+.g-look .page-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+/* 中身はパネルにせず、セクションごとに見出しとカードを並べる */
+.g-look .content-screen{max-width:none;margin:0;padding:0;background:none;border-radius:0;box-shadow:none}
+.g-look .page-screen{display:grid;grid-template-columns:minmax(0,1fr)}
+.g-look .page-screen>section+section{margin-top:clamp(56px,8vw,88px)}
+.g-look .page-section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 16px;margin:0 0 20px}
+/* セクションの見出し: M3 の headline-small */
+.g-look .card-title{margin:0;font:800 clamp(1.5rem,3vw,1.75rem)/1.3 var(--font-display);letter-spacing:-.005em}
+.g-look .card-sub{margin:4px 0 0;color:var(--md-on-surface-variant);font-size:14px}
+/* カード: M3 の面の色に、Fluent の 1px の縁と影。角はなめらか */
+.g-look .card{position:relative;padding:0;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);box-shadow:var(--f-shadow2)}
+.g-look .card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0}
+/* いちばん下 */
+.g-look .page-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:clamp(64px,9vw,104px);padding:22px 4px 0;border-top:1px solid var(--stroke);color:var(--md-on-surface-variant);font:700 13px/1.5 var(--mono)}
+.g-look .page-footer a{color:var(--md-on-surface);font:700 14px/1.5 var(--font);text-decoration:none}
+@media(hover:hover){.g-look .page-footer a:hover{text-decoration:underline;text-underline-offset:4px}}
+
+/* ===== リンク集: カードの中の M3 のリスト。行の角は、カードと同心（16 = 12 + すき間4） ===== */
+.g-look .link-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+.g-look .link-group-grid>.card:first-child{grid-column:1 / -1}
+.g-look .link-group{padding:4px}
+.g-look .group-title{margin:0;padding:12px 12px 6px;color:var(--md-on-surface-variant);font:700 12px/16px var(--font);letter-spacing:.06em}
+.g-look .link-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.g-look .link-group-grid>.card:first-child .link-list{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g-look .link-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;min-height:68px;padding:12px 16px 12px 12px;border-radius:var(--r-tile);corner-shape:var(--corner);text-decoration:none}
+.g-look .link-icon{display:grid;flex:0 0 auto;place-items:center;width:44px;height:44px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile);color:var(--md-on-surface)}
+.g-look .link-icon img{width:22px;height:22px;object-fit:contain}
+.g-look .link-icon svg{width:22px;height:22px}
+.g-look .link-icon svg path{fill:currentColor}
+.g-look[data-theme="dark"] .link-icon img:is([src$="/x.svg"],[src$="/github.svg"],[src$="/vrchat.svg"]){filter:invert(1)}
+.g-look .link-copy{display:grid;min-width:0}
+.g-look .link-copy strong{font-weight:700;line-height:1.45}
+.g-look .link-copy small{overflow:hidden;color:var(--md-on-surface-variant);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.g-look .link-arrow{color:var(--md-on-surface-variant);transition:translate .45s var(--spring),color .2s var(--f-ease)}
+@media(hover:hover){.g-look .link-row:hover .link-arrow{translate:2px -2px;color:var(--md-on-surface)}}
+
+/* 新しいもの: 3つのカード。行の高さは subgrid で、列どうしそろえる */
+.g-look .latest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g-look .latest-card{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:2px;padding:4px}
+.g-look .latest-card .card-head{padding:8px 4px 6px 10px}
+.g-look .latest-title{display:flex;align-items:center;gap:12px;margin:0;font:800 1.125rem/1.4 var(--font-display)}
+.g-look .latest-title .link-icon{width:36px;height:36px;border-radius:10px}
+.g-look .latest-title .link-icon img{width:18px;height:18px}
+.g-look .latest-list{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:2px;margin:0;padding:0;list-style:none}
+.g-look .latest-list>li{display:grid}
+
+/* ===== note・YouTube・GitHub の行（リンク集の「新しいもの」） ===== */
+.g-look .note-list{display:grid;gap:2px}
+.g-look .note-card{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;padding:8px;border-radius:var(--r-tile);corner-shape:var(--corner);text-decoration:none}
+.g-look .note-card img{width:100%;aspect-ratio:16 / 10;border-radius:var(--r-chip);corner-shape:var(--corner);background:var(--tile);object-fit:cover}
+.g-look .note-copy{display:grid;gap:2px;min-width:0}
+.g-look .note-copy time{color:var(--md-on-surface-variant);font:700 12px/1.5 var(--mono)}
+.g-look .note-copy strong{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-weight:700;line-height:1.5}
+.g-look .note-copy small{color:var(--md-primary);font-size:13px}
+.g-look .repo-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.g-look .repo-list a{display:grid;align-content:center;gap:2px;padding:12px 14px;border-radius:var(--r-tile);corner-shape:var(--corner);text-decoration:none}
+.g-look .repo-list strong{font-weight:700}
+.g-look .repo-list small{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--md-on-surface-variant);font:700 12px/1.6 var(--mono)}
+/* まだ何もないとき: 点線のふちだけの、静かな枠 */
+.g-look .empty-card{display:grid;align-content:center;gap:2px;padding:14px 16px;border:1px dashed var(--md-outline-variant);border-radius:var(--r-tile);corner-shape:var(--corner);text-decoration:none}
+.g-look .empty-card small{color:var(--md-primary);font-size:13px}
+
+/* ===== note記事の一覧（/blog/）: /g/ の note のカードと同じ。カーソルを当てると浮き、押すと沈む ===== */
+.g-look .article-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.g-look .article-list>li{display:grid}
+.g-look .article-card{display:grid;grid-template-rows:auto 1fr;padding:6px;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);box-shadow:var(--f-shadow2);text-decoration:none;transition:box-shadow .2s var(--f-ease),translate .3s var(--f-decelerate)}
+.g-look .article-card-cover{display:block;overflow:hidden;aspect-ratio:16 / 10;border-radius:10px;corner-shape:var(--corner);background:var(--tile)}
+.g-look .article-card-cover img{width:100%;height:100%;object-fit:cover;transition:scale .6s var(--md-decelerate)}
+.g-look .article-card-copy{display:grid;align-content:start;gap:6px;padding:12px 10px 10px}
+.g-look .article-card-copy time{color:var(--md-on-surface-variant);font:700 12px/1.4 var(--mono)}
+.g-look .article-card-copy strong{font:800 1.0625rem/1.5 var(--font-display);overflow-wrap:anywhere}
+.g-look .article-card-desc{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;color:var(--md-on-surface-variant);font-size:14px;line-height:1.6}
+.g-look .article-card-copy small{color:var(--md-primary);font-size:13px}
+
+/* カードのリンク: カーソルを当てると浮き（Fluent の影が1段深く）、押すと沈む */
+@media(hover:hover){
+.g-look :is(.article-card,.catalog-category-card,.catalog-item-card,.legacy-door):hover{translate:0 -2px;box-shadow:var(--f-shadow8)}
+.g-look :is(.article-card-cover,.catalog-item-art,.catalog-picture) img{transition:scale .6s var(--md-decelerate)}
+.g-look :is(.article-card:hover .article-card-cover,.catalog-item-card:hover .catalog-item-art,.catalog-picture:hover) img{scale:1.03}
+}
+.g-look :is(.article-card,.catalog-category-card,.catalog-item-card,.legacy-door):active{translate:0 0;box-shadow:var(--f-shadow2);transition-duration:.1s}
+
+/* ===== note記事 ===== */
+.g-look .article-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.g-look .article-title{font-size:clamp(1.75rem,3.6vw,2.5rem);line-height:1.35;text-wrap:balance}
+/* 記事の情報: M3 のチップ */
+.g-look .article-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.g-look .article-meta li{display:grid;place-items:center;height:32px;padding:0 12px;border:1px solid var(--md-outline-variant);border-radius:var(--r-chip);corner-shape:var(--corner);color:var(--md-on-surface-variant);font-size:14px}
+.g-look .article-meta time{font:700 13px/1 var(--mono)}
+.g-look .article-cover{margin:0;justify-self:stretch}
+.g-look .article-cover img{width:100%;height:auto;aspect-ratio:16 / 10;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);object-fit:cover}
+.g-look .article-sheet{max-width:820px;margin:0 auto;padding:clamp(22px,4vw,48px);border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);box-shadow:var(--f-shadow2)}
+.g-look .article-body{font-size:1.0625rem;line-height:1.9;overflow-wrap:anywhere}
+.g-look .article-body>:first-child{margin-top:0}
+.g-look .article-body h2,.g-look .article-body h3{margin:2em 0 .6em;font-family:var(--font-display);font-weight:800;line-height:1.4;scroll-margin-top:96px}
+/* 見出し: 左に Fluent の primary の線 */
+.g-look .article-body h2{position:relative;padding-left:16px;font-size:1.5rem}
+.g-look .article-body h2::before{content:'';position:absolute;left:0;top:.25em;bottom:.25em;width:4px;border-radius:2px;background:var(--md-primary)}
+.g-look .article-body h3{font-size:1.2rem}
+.g-look .article-body p,.g-look .article-body ul,.g-look .article-body ol,.g-look .article-body blockquote,.g-look .article-body pre,.g-look .article-body figure{margin:1.2em 0}
+.g-look .article-body ul,.g-look .article-body ol{padding-left:1.6em}
+.g-look .article-body li{margin:.3em 0}
+.g-look .article-body a{color:var(--md-primary);text-underline-offset:.2em}
+.g-look .article-body strong{font-weight:800;background:linear-gradient(transparent 62%,color-mix(in oklab,var(--md-primary) 30%,transparent) 62%)}
+.g-look .article-body img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:var(--r-tile);corner-shape:var(--corner)}
+.g-look .article-body figure img{border:1px solid var(--stroke)}
+.g-look .article-body figcaption{margin-top:.6em;color:var(--md-on-surface-variant);font-size:13px;text-align:center}
+.g-look .article-body pre{overflow-x:auto;padding:0;border:1px solid var(--stroke);border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--md-surface)}
+.g-look .article-body code{font-family:var(--mono);font-size:.88em}
+.g-look .article-body pre code{display:block;padding:16px 20px;white-space:pre}
+.g-look .article-body :not(pre)>code{padding:.1em .4em;border-radius:6px;background:var(--tile)}
+.g-look .article-body blockquote{padding:12px 18px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile);color:var(--md-on-surface-variant)}
+.g-look .article-body iframe{width:100%;max-width:100%;border:0;border-radius:var(--r-tile)}
+.g-look .article-body button{display:none}
+/* もくじ */
+.g-look .article-body [data-table-of-contents] nav{margin:1.6em 0}
+.g-look .article-body [data-table-of-contents] details{padding:12px 18px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile)}
+.g-look .article-body [data-table-of-contents] summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-weight:800}
+.g-look .article-body [data-table-of-contents] summary::-webkit-details-marker{display:none}
+.g-look .article-body [data-table-of-contents] summary svg{width:1.4em;height:1.4em;rotate:-90deg;transition:rotate .45s var(--spring)}
+.g-look .article-body [data-table-of-contents] details[open] summary svg{rotate:0deg}
+.g-look .article-body [data-table-of-contents] summary h2{display:inline;margin:0;padding:0;font:800 1rem/1.5 var(--font)}
+.g-look .article-body [data-table-of-contents] summary h2::before{content:none}
+.g-look .article-body [data-table-of-contents] ol{margin:.6em 0 0;padding:0;list-style:none}
+.g-look .article-body [data-table-of-contents] li{margin:0;padding:.35em 0;border-bottom:1px solid var(--stroke);font-size:.94rem}
+.g-look .article-body [data-table-of-contents] li:last-child{border-bottom:0}
+.g-look .article-body [data-table-of-contents] li.ml-4{padding-left:1.2em}
+.g-look .article-body [data-table-of-contents] a{color:inherit;text-decoration:none}
+@media(hover:hover){.g-look .article-body [data-table-of-contents] a:hover{color:var(--md-primary);text-decoration:underline}}
+/* 埋め込みのリンク */
+.g-look .article-embed-card{display:grid;gap:2px;margin:1.2em 0;padding:14px 18px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--md-secondary-container);text-decoration:none}
+.g-look .article-body .article-embed-card{color:var(--md-on-secondary-container)}
+.g-look .article-embed-card strong{background:none;line-height:1.5}
+.g-look .article-embed-card span{font:700 12px/1.6 var(--mono)}
+.g-look .article-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:2.4em;padding-top:1.4em;border-top:1px solid var(--stroke)}
+
+/* ===== アセット配布（vrchat-assets/catalog.js が作るカタログ） ===== */
+.g-look .catalog-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.g-look .catalog-panel .page-section-head{margin-bottom:0}
+/* 上の操作列（戻る・現在地・再読み込み） */
+.g-look .catalog-stage-nav{display:flex;align-items:center;gap:6px;padding:4px;border:1px solid var(--stroke);border-radius:var(--r-full);background:var(--card);box-shadow:var(--f-shadow2)}
+.g-look .catalog-back-button{display:inline-flex;flex:0 0 auto;align-items:center;gap:6px;height:40px;padding:0 18px 0 12px;border:0;border-radius:var(--r-full);background:var(--md-secondary-container);color:var(--md-on-secondary-container);font:700 14px/1 var(--font);cursor:pointer;transition:background-color .2s var(--f-ease),color .2s var(--f-ease)}
+.g-look .catalog-back-button svg{width:20px;height:20px}
+.g-look .catalog-back-button:disabled{background:transparent;color:var(--md-on-surface-variant);cursor:default}
+.g-look .catalog-breadcrumbs{display:flex;flex:1;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.g-look .catalog-breadcrumbs::-webkit-scrollbar{display:none}
+.g-look .catalog-breadcrumbs :is(button,[aria-current]){flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:var(--r-full);font:700 14px/32px var(--font)}
+.g-look .catalog-breadcrumbs button{background:transparent;color:var(--md-primary);cursor:pointer}
+.g-look .catalog-breadcrumbs [aria-current]{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.g-look .catalog-breadcrumb-separator{flex:0 0 auto;color:var(--md-on-surface-variant)}
+.g-look .catalog-refresh-button{display:inline-grid;flex:0 0 auto;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--md-on-surface);cursor:pointer}
+.g-look .catalog-refresh-button svg{width:22px;height:22px;transition:rotate .6s var(--spring)}
+@media(hover:hover){.g-look .catalog-refresh-button:hover svg{rotate:90deg}}
+.g-look .catalog-refresh-button:disabled{opacity:.6;cursor:progress}
+/* 一覧 */
+.g-look .catalog-file-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-height:240px;outline:none}
+.g-look .catalog-file-list.is-entering{animation:gpEnter .45s var(--md-decelerate)}
+@keyframes gpEnter{from{translate:0 10px}}
+.g-look .catalog-section-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.g-look .catalog-section-title h3{margin:0;font:800 clamp(1.25rem,2.4vw,1.375rem)/1.35 var(--font-display);outline:none}
+.g-look .catalog-section-title span{padding:2px 10px;border-radius:var(--r-chip);background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);font:700 12px/1.6 var(--mono)}
+.g-look .catalog-section-divider{width:100%;height:1px;margin:8px 0;border:0;background:var(--stroke)}
+.g-look .catalog-category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.g-look .catalog-category-card{display:flex;align-items:center;gap:16px;min-height:96px;padding:14px 20px 14px 14px;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);box-shadow:var(--f-shadow2);color:var(--md-on-surface);text-align:left;cursor:pointer;transition:box-shadow .2s var(--f-ease),translate .3s var(--f-decelerate)}
+.g-look .catalog-category-card.is-featured{min-height:132px;border-color:transparent;background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.g-look .catalog-category-artwork{display:grid;flex:0 0 auto;place-items:center;width:56px;height:56px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile);color:var(--md-primary)}
+.g-look .catalog-category-card.is-featured .catalog-category-artwork{width:72px;height:72px;background:color-mix(in oklab,var(--md-on-primary-container) 14%,transparent);color:var(--md-on-primary-container)}
+.g-look .catalog-category-artwork svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.g-look .catalog-category-artwork .catalog-art-spark{fill:currentColor;stroke:none}
+.g-look .catalog-category-copy{display:grid;flex:1;min-width:0}
+.g-look .catalog-category-copy strong{font:800 1.125rem/1.4 var(--font-display);overflow-wrap:break-word}
+.g-look .catalog-category-card.is-featured .catalog-category-copy strong{font-size:1.375rem}
+.g-look .catalog-category-copy small{color:var(--md-on-surface-variant);font-size:13px}
+.g-look .catalog-category-card.is-featured .catalog-category-copy small{color:inherit;opacity:.85}
+.g-look .catalog-card-arrow{flex:0 0 auto;color:var(--md-on-surface-variant);transition:translate .45s var(--spring)}
+.g-look .catalog-category-card.is-featured .catalog-card-arrow{color:inherit}
+@media(hover:hover){.g-look .catalog-category-card:hover .catalog-card-arrow{translate:3px 0}}
+.g-look .catalog-item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.g-look .catalog-item-card{display:grid;grid-template-rows:auto 1fr;padding:6px;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);box-shadow:var(--f-shadow2);color:var(--md-on-surface);text-align:left;cursor:pointer;transition:box-shadow .2s var(--f-ease),translate .3s var(--f-decelerate)}
+.g-look .catalog-item-art{display:grid;place-items:center;width:100%;aspect-ratio:4 / 3;overflow:hidden;border-radius:10px;corner-shape:var(--corner);background:var(--tile)}
+.g-look .catalog-item-art img{width:100%;height:100%;object-fit:cover}
+.g-look .catalog-preview-placeholder{padding:0 12px;color:var(--md-on-surface-variant);font-size:13px;text-align:center}
+.g-look .catalog-item-copy{display:grid;align-content:start;gap:6px;padding:12px 10px 10px}
+.g-look .catalog-item-copy strong{font:800 1.0625rem/1.45 var(--font-display);overflow-wrap:anywhere}
+.g-look .catalog-item-meta{display:flex;flex-wrap:wrap;gap:4px}
+.g-look .catalog-item-meta span{padding:0 8px;border:1px solid var(--md-outline-variant);border-radius:6px;color:var(--md-on-surface-variant);font:700 12px/22px var(--font)}
+.g-look .catalog-item-affordance{display:inline-flex;gap:6px;color:var(--md-primary);font-size:13px}
+/* 読み込み中・エラー */
+.g-look .catalog-empty-state{display:grid;justify-items:center;gap:8px;padding:clamp(28px,6vw,56px) 20px;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);text-align:center}
+.g-look .catalog-empty-state h3{margin:0;font:800 1.375rem/1.4 var(--font-display);outline:none}
+.g-look .catalog-empty-state p{max-width:34em;margin:0;color:var(--md-on-surface-variant)}
+/* M3 の丸い進行表示 */
+.g-look .catalog-spinner{display:inline-block;flex:0 0 auto;width:40px;height:40px;border:4px solid var(--md-secondary-container);border-top-color:var(--md-primary);border-right-color:var(--md-primary);border-radius:50%;animation:gpSpin .9s linear infinite}
+@keyframes gpSpin{to{rotate:360deg}}
+.g-look .catalog-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.g-look :is(.catalog-retry-button,.catalog-primary-link,.catalog-repo-link,.catalog-download-link){display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 22px;border:0;border-radius:var(--r-full);font:700 14px/20px var(--font);text-decoration:none;cursor:pointer;transition:box-shadow .2s var(--f-ease),scale .5s var(--spring)}
+.g-look :is(.catalog-retry-button,.catalog-primary-link,.catalog-download-link){background:var(--md-primary);color:var(--md-on-primary)}
+.g-look .catalog-repo-link{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.g-look :is(.catalog-retry-button,.catalog-primary-link,.catalog-repo-link,.catalog-download-link):active{scale:.96;transition-duration:.2s,.12s}
+.g-look .catalog-status{margin:0;padding:10px 16px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile);color:var(--md-on-surface-variant);font-size:14px}
+.g-look .catalog-status.catalog-error{background:var(--md-error-container);color:var(--md-on-error-container)}
+/* アセットの詳細 */
+.g-look .catalog-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.g-look .catalog-detail-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;padding:20px 24px;border-radius:var(--r-card);corner-shape:var(--corner);background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.g-look .catalog-detail-heading h3{margin:0;font:800 clamp(1.5rem,3.6vw,2.25rem)/1.25 var(--font-display);overflow-wrap:anywhere;outline:none}
+.g-look .catalog-detail-heading p{margin:4px 0 0;opacity:.9}
+.g-look .catalog-detail-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);align-items:start;gap:16px}
+.g-look .catalog-detail-main{display:grid;gap:16px;min-width:0}
+.g-look .catalog-picture-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.g-look .catalog-picture{display:block;overflow:hidden;border:1px solid var(--stroke);border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile)}
+.g-look .catalog-picture img{width:100%;height:auto}
+.g-look .catalog-info-sections{display:grid;gap:12px}
+.g-look .catalog-info-loading{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--tile)}
+.g-look .catalog-info-loading .catalog-spinner{width:24px;height:24px;border-width:3px}
+.g-look .catalog-detail-section{padding:20px 22px;border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);box-shadow:var(--f-shadow2)}
+.g-look .catalog-detail-section h4{margin:0 0 10px;font:800 1.125rem/1.4 var(--font-display)}
+.g-look .catalog-detail-section>p{margin:0 0 10px;color:var(--md-on-surface-variant);font-size:14px}
+.g-look .catalog-markdown{overflow-wrap:anywhere}
+.g-look .catalog-markdown>:first-child{margin-top:0}
+.g-look .catalog-markdown>:last-child{margin-bottom:0}
+.g-look .catalog-markdown :is(h2,h3,h4){margin:1em 0 .4em;font:800 1rem/1.5 var(--font-display)}
+.g-look .catalog-markdown a{color:var(--md-primary);text-underline-offset:.2em}
+.g-look .catalog-markdown code{padding:.1em .4em;border-radius:6px;background:var(--tile);font-family:var(--mono);font-size:.88em}
+.g-look .catalog-markdown hr{border:0;border-top:1px solid var(--stroke)}
+.g-look .catalog-markdown blockquote{margin:.8em 0;padding:8px 14px;border-radius:var(--r-tile);background:var(--tile)}
+.g-look .catalog-markdown :is(ul,ol){padding-left:1.4em}
+/* Fluent の表のように、行を細いすき間で区切るリスト */
+.g-look .catalog-dependency-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.g-look .catalog-dependency{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:4px;background:var(--tile)}
+.g-look .catalog-dependency:first-child{border-top-left-radius:var(--r-tile);border-top-right-radius:var(--r-tile)}
+.g-look .catalog-dependency:last-child{border-bottom-left-radius:var(--r-tile);border-bottom-right-radius:var(--r-tile)}
+.g-look .catalog-dependency-status{flex:0 0 auto;padding:0 10px;border-radius:var(--r-full);background:var(--md-primary);color:var(--md-on-primary);font:700 12px/22px var(--font)}
+.g-look .catalog-dependency-status.is-no{background:var(--md-surface-highest);color:var(--md-on-surface-variant)}
+.g-look .catalog-distribution{position:sticky;top:88px;display:grid;gap:10px;border-color:transparent;background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);outline:none}
+.g-look .catalog-distribution h4{margin-bottom:0}
+.g-look .catalog-distribution>p{margin:0;color:inherit;opacity:.9}
+.g-look .catalog-download-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.g-look .catalog-download{display:grid;gap:8px;padding:14px;border-radius:var(--r-tile);corner-shape:var(--corner);background:var(--card);color:var(--md-on-surface)}
+.g-look .catalog-download-name{font-weight:800;overflow-wrap:anywhere}
+.g-look .catalog-download-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.g-look .catalog-file-format{padding:0 8px;border-radius:6px;background:var(--md-primary-container);color:var(--md-on-primary-container);font:700 12px/22px var(--mono)}
+.g-look .catalog-row-size{color:var(--md-on-surface-variant);font:700 12px/1.5 var(--mono)}
+.g-look .catalog-license-note{margin:0;font-size:13px;opacity:.9}
+.g-look .catalog-source-link{color:inherit;text-underline-offset:.2em}
+
+/* ===== 404: カードの真ん中に大きな「404」。0 は M3 の丸い進行表示の輪で、押すたびに回る ===== */
+.g-look .error-main{display:grid;place-items:center;min-height:100svh;padding-block:104px 40px}
+.g-look .error-card{display:grid;justify-items:center;gap:14px;width:min(600px,100%);padding:clamp(28px,5vw,48px);border:1px solid var(--stroke);border-radius:var(--r-card);corner-shape:var(--corner);background:var(--card);box-shadow:var(--f-shadow8);text-align:center}
+.g-look .error-code{display:flex;align-items:center;gap:.04em;margin:0;font:800 clamp(5rem,20vw,8.5rem)/1 var(--font-display);letter-spacing:-.02em}
+.g-look .error-digit{display:block}
+.g-look .error-zero{display:block;width:.74em;height:.74em;margin:0 .05em;padding:0;border:0;border-radius:50%;background:none;font-size:inherit;cursor:pointer;transition:scale .5s var(--spring)}
+.g-look .error-zero:active{scale:.92;transition-duration:.12s}
+.g-look .error-zero-shape{display:block;width:100%;height:100%;border-radius:50%;background:conic-gradient(var(--md-primary) 0 300deg,transparent 300deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - .13em),#000 calc(100% - .13em + 1px));mask:radial-gradient(farthest-side,transparent calc(100% - .13em),#000 calc(100% - .13em + 1px));rotate:var(--zero-rotate,0deg);transition:rotate .7s var(--spring)}
+.g-look .error-zero.is-open .error-zero-shape{background:var(--md-primary)}
+.g-look .error-title{margin:0;font:800 clamp(1.25rem,3vw,1.5rem)/1.45 var(--font-display);text-wrap:balance}
+.g-look .error-message{margin:0;color:var(--md-on-surface-variant)}
+.g-look .error-path{max-width:100%;margin:0;padding:4px 12px;border-radius:var(--r-chip);background:var(--tile);font:700 13px/1.6 var(--mono);overflow-wrap:anywhere}
+.g-look .error-path:empty{display:none}
+.g-look .error-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+/* 隠し扉（0 を5回押すと出る）: 反転色のカード */
+.g-look .legacy-door{display:flex;align-items:center;gap:16px;width:100%;margin-top:8px;padding:14px 20px 14px 14px;border-radius:var(--r-card);corner-shape:var(--corner);background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);text-align:left;text-decoration:none;box-shadow:var(--f-shadow2);transition:box-shadow .2s var(--f-ease),translate .3s var(--f-decelerate)}
+.g-look .legacy-door.is-revealed{animation:gpDoorIn .6s var(--spring)}
+.g-look .legacy-door-shape{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--md-inverse-on-surface) 0 300deg,transparent 300deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:gpSpin 6s linear infinite}
+.g-look .legacy-door span:last-child{display:grid}
+.g-look .legacy-door small{font:700 11px/1.6 var(--mono);letter-spacing:.12em;opacity:.8}
+.g-look .legacy-door strong{font:800 1.125rem/1.4 var(--font-display)}
+.g-look .legacy-door em{font-style:normal;font-size:13px;opacity:.85}
+@keyframes gpDoorIn{from{opacity:0;translate:0 14px;scale:.96}}
+
+/* ===== 最初に出るときの動き（/g/ と同じ。下から順に、そっと出てくる） ===== */
+@media(prefers-reduced-motion:no-preference){
+.g-look .toolbar{animation:gpToolbarIn .6s var(--md-decelerate) backwards}
+.g-look .page-hero-copy>*,.g-look .article-cover{animation:gpRise .7s var(--md-decelerate) backwards}
+.g-look .page-hero-copy>:nth-child(2){animation-delay:.04s}
+.g-look .page-hero-copy>:nth-child(3){animation-delay:.08s}
+.g-look .page-hero-copy>:nth-child(4),.g-look .article-cover{animation-delay:.12s}
+.g-look .page-hero-copy>:nth-child(n+5){animation-delay:.16s}
+.g-look :is(.page-screen,.catalog-panel,.article-sheet,.error-card){animation:gpRise .8s var(--md-decelerate) .16s backwards}
+}
+@keyframes gpRise{from{opacity:0;translate:0 12px}}
+@keyframes gpToolbarIn{from{opacity:0;transform:translateY(-10px)}}
+
+/* ===== ダーク/ライトの切り替え: ボタンから円が広がって新しい色になる（common.js が g-theme-morph を付ける） ===== */
+.g-look.g-theme-morph::view-transition-old(root),.g-look.g-theme-morph::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.g-look.g-theme-morph body{transition:none}
+
+/* ===== 画面幅ごとの調整 ===== */
+@media(max-width:980px){
+.g-look .latest-grid{grid-template-columns:1fr 1fr}
+.g-look .latest-grid>.latest-card:last-child{grid-column:1 / -1}
+.g-look .article-hero{grid-template-columns:1fr}
+.g-look .article-cover{order:-1;max-width:640px}
+}
+@media(max-width:860px){
+.g-look .catalog-detail-grid{grid-template-columns:1fr}
+.g-look .catalog-distribution{position:static}
+}
+@media(max-width:700px){
+.g-look .link-group-grid,.g-look .latest-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+.g-look .page-main{width:calc(100% - 32px);padding-top:88px}
+.g-look .toolbar{top:10px;gap:2px;height:52px;padding:0 6px}
+.g-look .clock{width:104px}
+.g-look .btn{padding:0 20px}
+.g-look .note-card{grid-template-columns:96px minmax(0,1fr)}
+.g-look .article-body{font-size:1rem}
+.g-look .article-body h2{font-size:1.3rem}
+.g-look .search-dialog{margin-top:72px}
+.g-look .search-bookmark-editor{grid-template-columns:1fr}
+.g-look .catalog-stage-nav{border-radius:var(--r-card)}
+.g-look .catalog-back-button{padding:0 14px 0 10px}
+.g-look .catalog-category-grid,.g-look .catalog-item-grid{grid-template-columns:1fr}
+.g-look .catalog-detail-heading{padding:16px 18px}
+.g-look .catalog-detail-heading .catalog-primary-link{width:100%}
+}
+
+/* ===== 見やすさの設定 ===== */
+@media(prefers-reduced-motion:reduce){
+html.g-look{scroll-behavior:auto}
+.g-look *,.g-look *::before,.g-look *::after{animation:none!important;transition:none!important}
+}
+/* 透明を減らす設定: ツールバーのガラスをやめて、不透明な面に */
+@media(prefers-reduced-transparency:reduce){
+.g-look .toolbar{background:var(--md-surface-container);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* コントラストを上げる設定: 縁をはっきり */
+@media(prefers-contrast:more){
+.g-look{--stroke:var(--md-outline);--bar-stroke:var(--md-outline)}
+.g-look .toolbar{background:var(--md-surface-container);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* Windows のハイコントラスト: 色はシステムに任せ、面の区切りは線で */
+@media(forced-colors:active){
+.g-look :is(.toolbar,.card,.article-card,.article-sheet,.catalog-category-card,.catalog-item-card,.catalog-detail-section,.error-card,.search-dialog,.calendar,.snackbar){border:1px solid CanvasText}
+.g-look .error-zero-shape,.g-look .legacy-door-shape{background:CanvasText}
+}
