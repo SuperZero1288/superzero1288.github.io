@@ -886,7 +886,7 @@
   const destinations = {
     home: {label: 'トップページ', url: '/'},
     links: {label: 'リンク一覧', url: '/links.html'}, article: {label: 'note記事', url: '/blog/n8d41d4a76214.html'},
-    assets: {label: 'VRChatアセット', url: '/vrchat-assets/'}, note: {label: 'note', url: 'https://note.com/zerrrrro_1288'},
+    assets: {label: 'VRChatアセット', url: '/Zeroichiba-Workshop/'}, note: {label: 'note', url: 'https://note.com/zerrrrro_1288'},
     x: {label: 'X', url: 'https://x.com/ZErrrrrO_VRC'}, youtube: {label: 'YouTube', url: 'https://www.youtube.com/@ZErrrrrO_VRC'},
     booth: {label: 'BOOTH', url: 'https://zerrrrro.booth.pm/'}, github: {label: 'GitHub', url: 'https://github.com/SuperZero1288'},
   };

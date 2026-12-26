@@ -125,7 +125,7 @@ test('the homepage can be shared and crawled', async ({page}) => {
   const robots = await page.request.get('/robots.txt');
   expect(await robots.text()).toContain('Sitemap: https://superzero1288.github.io/sitemap.xml');
   const sitemap = await page.request.get('/sitemap.xml');
-  expect(await sitemap.text()).toContain('<loc>https://superzero1288.github.io/vrchat-assets/</loc>');
+  expect(await sitemap.text()).toContain('<loc>https://superzero1288.github.io/Zeroichiba-Workshop/</loc>');
 });
 
 test('the legacy library shows a divider between sections and enlarges its leading cards', async ({page}) => {
@@ -836,8 +836,8 @@ for (const url of ['/legacy/', '/legacy/links.html', '/legacy/vrchat-assets/', '
     const missing = [];
     page.on('response', (response) => {
       const target = new URL(response.url());
-      // プレビュー画像の一覧は vrchat-assets のリポジトリにある（読めることは、そちらのテストで確認）
-      if (target.pathname === '/vrchat-assets/previews/manifest.json') return;
+      // プレビュー画像の一覧は Zeroichiba-Workshop のリポジトリにある（読めることは、そちらのテストで確認）
+      if (target.pathname === '/Zeroichiba-Workshop/previews/manifest.json') return;
       if (['127.0.0.1', 'localhost'].includes(target.hostname) && response.status() >= 400) missing.push(target.pathname);
     });
     await mockNetwork(page);
@@ -1215,7 +1215,7 @@ test('coming next lists the VRChat assets, the note article list and the app lis
   await expect(live).toHaveCount(3);
   await expect(live.locator('strong')).toHaveText(['VRChatアセット', 'note記事一覧', '配布アプリ']);
   await expect(live.locator('.slot-num')).toHaveText(['01', '02', '03']);
-  expect(await live.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/vrchat-assets/', '/blog/', '/apps/']);
+  expect(await live.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/Zeroichiba-Workshop/', '/blog/', '/ZeroIchiba-Appshelf/']);
   await expect(page.locator('.next-card .slot-soon .slot-num')).toHaveText(['04', '05', '06']);
 });
 
@@ -1289,13 +1289,25 @@ test('the right menu offers the article list and the (upcoming) app list', async
   await expect(nav.locator('strong')).toHaveText(['リンク集', 'VRChat向けアセット', 'note記事', '配布アプリ']);
   await expect(page.locator('#rightSheet a', {hasText: '最新の記事'})).toHaveCount(0);
   await expect(nav.nth(2)).toHaveAttribute('href', '/blog/');
-  await expect(nav.nth(3)).toHaveAttribute('href', '/apps/');
+  await expect(nav.nth(3)).toHaveAttribute('href', '/ZeroIchiba-Appshelf/');
   expect(await audit(page)).toEqual([]);
+});
+
+test('the old /apps/ and /vrchat-assets/ addresses forward to the pages of their own repositories', async ({page}) => {
+  await mockNetwork(page);
+  for (const [from, to] of [
+    ['/apps/', '/ZeroIchiba-Appshelf/'],
+    ['/apps/f-launcher/', '/f-launcher/'],
+    ['/vrchat-assets/?asset=Avatar.cat%2FAura.cat%2FIllusionary.ast', '/Zeroichiba-Workshop/?asset=Avatar.cat%2FAura.cat%2FIllusionary.ast'],
+  ]) {
+    await page.goto(from);
+    await expect(page).toHaveURL(`http://127.0.0.1:8000${to}`);
+  }
 });
 
 test('the app pages are in the sitemap', async () => {
   const sitemap = fs.readFileSync(path.join(rootPath, 'sitemap.xml'), 'utf8');
-  expect(sitemap).toContain('<loc>https://superzero1288.github.io/apps/</loc>');
+  expect(sitemap).toContain('<loc>https://superzero1288.github.io/ZeroIchiba-Appshelf/</loc>');
   expect(sitemap).toContain('<loc>https://superzero1288.github.io/f-launcher/</loc>');
   expect(sitemap).toContain('<loc>https://superzero1288.github.io/droidhub/</loc>');
   expect(sitemap).not.toContain('/apps/f-launcher/');
@@ -1536,7 +1548,7 @@ for (const width of [320, 390, 1440]) {
       expect(await page.locator('.g-link').evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(expect.arrayContaining(['https://x.com/ZErrrrrO_VRC', 'https://www.youtube.com/@ZErrrrrO_VRC', 'https://zerrrrro.booth.pm/', 'https://github.com/SuperZero1288', '/links.html']));
       await expect(page.locator('#noteList .g-note').first()).toHaveAttribute('href', /^\/blog\/n[0-9a-f]+\.html$/);
       await expect(page.locator('.g-next:not(.is-soon)')).toHaveCount(3);
-      expect(await page.locator('.g-next').evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/vrchat-assets/', '/blog/', '/apps/', '/coming-soon/04/', '/coming-soon/05/', '/coming-soon/06/']);
+      expect(await page.locator('.g-next').evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/Zeroichiba-Workshop/', '/blog/', '/ZeroIchiba-Appshelf/', '/coming-soon/04/', '/coming-soon/05/', '/coming-soon/06/']);
       await page.locator('#repoTab').click();
       await expect(page.locator('#repoList a')).toHaveCount(3);
       await page.locator('#noteTab').click();
@@ -1729,7 +1741,7 @@ test('the gadget homepage remembers the chosen theme and the other pages lead ba
   await expect(page.locator('.page-footer a[data-home]')).toHaveAttribute('href', '/v/');
 });
 
-// 下のページ（リンク集・note記事・404。アセット配布は vrchat-assets のリポジトリで確認）は、来たほうのトップページの見た目で表示する（アドレスは同じ）
+// 下のページ（リンク集・note記事・404。アセット配布は Zeroichiba-Workshop のリポジトリで確認）は、来たほうのトップページの見た目で表示する（アドレスは同じ）
 const sharedPages = ['/links.html', '/blog/', '/blog/n8d41d4a76214.html', '/404.html'];
 const lookOf = (page) => page.evaluate(() => ({
   look: document.documentElement.classList.contains('g-look') ? 'g' : 'v',

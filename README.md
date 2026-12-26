@@ -12,8 +12,8 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
 | `/links.html` | リンク集と、note・YouTube・GitHubの更新情報 |
 | `/blog/` | note記事の一覧（右のメニューの「note記事」） |
 | `/blog/記事ID.html` | noteから同期した記事 |
-| `/vrchat-assets/` | VRChat向けアセットの配布ライブラリ（別のリポジトリ） |
-| `/apps/` | 配布アプリの一覧（右のメニューの「配布アプリ」。別のリポジトリ） |
+| `/Zeroichiba-Workshop/` | VRChat向けアセットの配布ライブラリ（別のリポジトリ。前の `/vrchat-assets/` からは転送します） |
+| `/ZeroIchiba-Appshelf/` | 配布アプリの一覧（右のメニューの「配布アプリ」。別のリポジトリ。前の `/apps/` からは転送します） |
 | `/f-launcher/` | F Launcher のページ（アプリのホームページ・配布ページ。準備中で見た目だけ。前の `/apps/f-launcher/` からは転送します） |
 | `/droidhub/` | DroidHub のページ（Windows 向けの Android 開発支援アプリのホームページ・配布ページ。準備中で見た目だけ） |
 | `/404.html` | 見つからないページ（隠し要素あり） |
@@ -59,7 +59,7 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
 
 ### 下のページの見た目は、来たほうのトップページに合わせる
 
-リンク集（`/links.html`）・note記事の一覧と記事（`/blog/`）・アセット配布（`/vrchat-assets/`）・404 は、アドレスは同じまま、来たほうのトップページの見た目で表示します。`/g/` から来たときは `/g/` と同じテーマ「Prism」、`/v/` から来たときは今までどおりの見た目です。
+リンク集（`/links.html`）・note記事の一覧と記事（`/blog/`）・アセット配布（`/Zeroichiba-Workshop/`）・404 は、アドレスは同じまま、来たほうのトップページの見た目で表示します。`/g/` から来たときは `/g/` と同じテーマ「Prism」、`/v/` から来たときは今までどおりの見た目です。
 
 - 決め方（`site/theme.js`。表示する前に決めるので、ちらつきません）
   1. アドレスに `?g` か `?v` が付いていれば、その見た目（例：`/links.html?g`）。人に URL を送るときに見た目を決めたいときに使えます。
@@ -74,7 +74,7 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
   - テーマカラーのボタン・背景の図形・ロード画面は出しません（`/g/` にないため）。
   - ダーク/ライトは `/g/` と同じ設定（`localStorage` の `zero-gadget-theme`。最初はダーク）を使い、切り替えると新しい色がボタンの場所から円で広がります。`/v/` 側のダーク/ライトとテーマカラーの設定は変わりません。
   - 404 の隠し扉（「0」を5回押す）は、どちらの見た目でも使えます。
-- 対象外：配布アプリ（`/apps/`）・F Launcher（`/f-launcher/`）・DroidHub（`/droidhub/`）は、それぞれ自分の見た目のままです。
+- 対象外：配布アプリ（`/ZeroIchiba-Appshelf/`）・F Launcher（`/f-launcher/`）・DroidHub（`/droidhub/`）は、それぞれ自分の見た目のままです。
 - note記事は `scripts/sync-note.mjs` が同じ形で書き出すので、新しい記事も両方の見た目に対応します。
 
 ### 表示する文章を変える
@@ -114,8 +114,9 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
 | `content/` | 書きかえるだけでサイトの文章が変わるテキスト |
 | `scripts/` | noteの同期（`sync-note.mjs`）や画像づくりなどのスクリプト |
 | `os/` | 隠しOS（`aether/`・`vastique/`）と、その起動スクリプト |
-| `f-launcher/`・`droidhub/` | アプリのページの HTML（見た目と動きは [apps](https://github.com/SuperZero1288/apps) のリポジトリ） |
-| `blog/`・`legacy/`・`next/`・`C51015D/` | note記事・前のデザイン・古いアドレスの転送・別のサイト |
+| `f-launcher/`・`droidhub/` | アプリのページの HTML（見た目と動きは [ZeroIchiba-Appshelf](https://github.com/SuperZero1288/ZeroIchiba-Appshelf) のリポジトリ） |
+| `blog/`・`legacy/`・`C51015D/` | note記事・前のデザイン・別のサイト |
+| `next/`・`apps/`・`vrchat-assets/` | 古いアドレスの転送 |
 | `tests/` | 自動テスト（Playwright） |
 
 ## デザインのファイル
@@ -127,7 +128,7 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
 - `common.js`：すべてのページの共通部分（テーマ切り替え、スナックバー、ロード画面、時計とカレンダー、浮かぶツールバー、背景の図形）。トップページ以外では、ツールバーと背景をここで差し込みます。
 - `base.css`：色・文字・ボタン・ツールバー・カードなどの土台
 - `home.css` / `home.js`：VRChat向けのトップページ（`/v/`）だけの部分
-- `pages.css`：リンク集・記事・404の部分（アセット配布は vrchat-assets のリポジトリの `catalog.css`）
+- `pages.css`：リンク集・記事・404の部分（アセット配布は Zeroichiba-Workshop の `docs/catalog.css`）
 - `search.js`：ツールバーの検索ボタン（前のデザインと同じ「新しいタブ」。検索エンジンの切り替え・最近の検索・ブックマーク12件まで。保存データは前のデザインやブラウザアプリと共有。ロゴは各社の公式ロゴを `assets/search-engines/official/` に置いています）
 - `links.js`：リンク集の更新情報、`error.js`：404ページ
 - `desktop.css` / `desktop.js`：左のシートから開くデスクトップアプリ（ターミナル・電卓・ペイント・メモ帳・ブラウザ・ファイル）
@@ -189,17 +190,18 @@ python3 scripts/build-hero-images.py 元画像のフォルダ
 
 ## 別のリポジトリにあるページ
 
-次の2つは、専用のリポジトリで管理しています。同じ `superzero1288.github.io` の下に公開されるので、アドレスとリンクはこのリポジトリにあったときのままです。
+次の2つは、専用のリポジトリで管理しています。どちらも同じ `superzero1288.github.io` の下に、リポジトリの名前のアドレスで公開されます。
 
 | アドレス | リポジトリ | 中身 |
 |---|---|---|
-| `/apps/` | [apps](https://github.com/SuperZero1288/apps) | 配布アプリの一覧と、F Launcher・DroidHub のページの見た目と動き |
-| `/vrchat-assets/` | [vrchat-assets](https://github.com/SuperZero1288/vrchat-assets) | VRChat向けアセットの配布ページとプレビュー画像 |
+| `/ZeroIchiba-Appshelf/` | [ZeroIchiba-Appshelf](https://github.com/SuperZero1288/ZeroIchiba-Appshelf) | 配布アプリの一覧と、F Launcher・DroidHub のページの見た目と動き |
+| `/Zeroichiba-Workshop/` | [Zeroichiba-Workshop](https://github.com/SuperZero1288/Zeroichiba-Workshop) | VRChat向けアセットの配布ファイルと、その配布ページ（`docs/`） |
 
 - どちらも、このリポジトリの `/site/`（共通デザイン）とアイコンを読み込みます。`site/theme.js`・`common.js`・`search.js`・`base.css`・`pages.css`・`shapes.css`・`gadget-pages.css` を変えたときは、2つのページの表示も確かめ、`?v=` の番号をそろえてください。
-- `f-launcher/` と `droidhub/` の HTML は、アドレスを変えないためにここに残しています。CSS と JS は `/apps/` のものを使い、テストも apps のリポジトリにあります。
-- 前のデザインの配布ページ（`legacy/vrchat-assets/`）は、プレビュー画像を `/vrchat-assets/previews/` から読み込みます。
-- このリポジトリに `apps/` や `vrchat-assets/` のフォルダは作らないでください（同じアドレスでは、専用のリポジトリのほうが表示されます）。手元で一緒に見たいときは、このフォルダの中に2つを clone します（`.gitignore` に入れてあります）。
+- `f-launcher/` と `droidhub/` の HTML は、アドレスを変えないためにここに残しています。CSS と JS は `/ZeroIchiba-Appshelf/` のものを使い、テストもそのリポジトリにあります。
+- 前のデザインの配布ページ（`legacy/vrchat-assets/`）は、プレビュー画像を `/Zeroichiba-Workshop/previews/` から読み込みます。
+- `apps/`・`vrchat-assets/` には、前のアドレスからの転送だけを置いています（`?asset=…` などもそのまま引き継ぎます）。
+- 手元で一緒に見たいときは、このフォルダの中に2つのリポジトリを置きます（`.gitignore` に入れてあります）。Zeroichiba-Workshop は、`docs/` の中身を `/Zeroichiba-Workshop/` として見られるようにします。
 
 ## ローカル確認と自動テスト
 

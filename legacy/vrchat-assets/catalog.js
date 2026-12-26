@@ -151,8 +151,8 @@
 
   function appendPicture(container, picture, {detail = false, title = ''} = {}) {
     const preview = previews[picture.path];
-    const isLocal = preview?.sha === picture.sha && preview.small?.startsWith('/vrchat-assets/previews/')
-      && preview.large?.startsWith('/vrchat-assets/previews/');
+    const isLocal = preview?.sha === picture.sha && preview.small?.startsWith('/Zeroichiba-Workshop/previews/')
+      && preview.large?.startsWith('/Zeroichiba-Workshop/previews/');
     const image = document.createElement('img');
     image.alt = detail ? `${title}のプレビュー` : '';
     image.loading = detail ? 'eager' : 'lazy';
@@ -604,7 +604,7 @@
     try {
       const [response, previewData] = await Promise.all([
         fetchWithTimeout(API_TREE, {headers: {Accept: 'application/vnd.github+json'}, cache: 'no-store'}),
-        fetch('/vrchat-assets/previews/manifest.json').then((result) => result.ok ? result.json() : {}).catch(() => ({}))
+        fetch('/Zeroichiba-Workshop/previews/manifest.json').then((result) => result.ok ? result.json() : {}).catch(() => ({}))
       ]);
       previews = previewData && typeof previewData === 'object' ? previewData : {};
       if (!response.ok) {
