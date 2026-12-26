@@ -10,24 +10,24 @@
   ],
   "githubRepositories": [
     {
+      "name": "ZeroIchiba-Appshelf",
+      "html_url": "https://github.com/SuperZero1288/ZeroIchiba-Appshelf",
+      "description": null,
+      "pushed_at": "2026-12-26T18:00:53Z",
+      "language": null
+    },
+    {
       "name": "superzero1288.github.io",
       "html_url": "https://github.com/SuperZero1288/superzero1288.github.io",
       "description": null,
-      "pushed_at": "2026-12-17T10:41:34Z",
+      "pushed_at": "2026-12-26T13:45:13Z",
       "language": "JavaScript"
-    },
-    {
-      "name": "MverseXR",
-      "html_url": "https://github.com/SuperZero1288/MverseXR",
-      "description": null,
-      "pushed_at": "2026-12-12T13:08:17Z",
-      "language": "C++"
     },
     {
       "name": "Zeroichiba-Workshop",
       "html_url": "https://github.com/SuperZero1288/Zeroichiba-Workshop",
       "description": null,
-      "pushed_at": "2026-10-26T11:13:35Z",
+      "pushed_at": "2026-12-26T13:38:00Z",
       "language": null
     }
   ]
