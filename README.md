@@ -194,14 +194,14 @@ python3 scripts/build-hero-images.py 元画像のフォルダ
 
 | アドレス | リポジトリ | 中身 |
 |---|---|---|
-| `/ZeroIchiba-Appshelf/` | [ZeroIchiba-Appshelf](https://github.com/SuperZero1288/ZeroIchiba-Appshelf) | 配布アプリの一覧と、F Launcher・DroidHub のページの見た目と動き |
+| `/ZeroIchiba-Appshelf/` | [ZeroIchiba-Appshelf](https://github.com/SuperZero1288/ZeroIchiba-Appshelf) | 配布アプリの一覧と、F Launcher・DroidHub のページの見た目と動き（`docs/`） |
 | `/Zeroichiba-Workshop/` | [Zeroichiba-Workshop](https://github.com/SuperZero1288/Zeroichiba-Workshop) | VRChat向けアセットの配布ファイルと、その配布ページ（`docs/`） |
 
 - どちらも、このリポジトリの `/site/`（共通デザイン）とアイコンを読み込みます。`site/theme.js`・`common.js`・`search.js`・`base.css`・`pages.css`・`shapes.css`・`gadget-pages.css` を変えたときは、2つのページの表示も確かめ、`?v=` の番号をそろえてください。
 - `f-launcher/` と `droidhub/` の HTML は、アドレスを変えないためにここに残しています。CSS と JS は `/ZeroIchiba-Appshelf/` のものを使い、テストもそのリポジトリにあります。
 - 前のデザインの配布ページ（`legacy/vrchat-assets/`）は、プレビュー画像を `/Zeroichiba-Workshop/previews/` から読み込みます。
 - `apps/`・`vrchat-assets/` には、前のアドレスからの転送だけを置いています（`?asset=…` などもそのまま引き継ぎます）。
-- 手元で一緒に見たいときは、このフォルダの中に2つのリポジトリを置きます（`.gitignore` に入れてあります）。Zeroichiba-Workshop は、`docs/` の中身を `/Zeroichiba-Workshop/` として見られるようにします。
+- 手元で一緒に見たいときは、それぞれのリポジトリの `docs/` で `npm run site` を実行します（このサイトの中に、そのページをつないだものができます）。
 
 ## ローカル確認と自動テスト
 
