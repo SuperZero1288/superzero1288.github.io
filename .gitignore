@@ -5,3 +5,5 @@ blob-report/
 __pycache__/
 *.pyc
 .venv/
+/apps/
+/vrchat-assets/
