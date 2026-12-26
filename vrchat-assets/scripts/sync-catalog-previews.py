@@ -18,7 +18,7 @@ from PIL import Image, ImageOps
 REPOSITORY = "SuperZero1288/Zeroichiba-Workshop"
 API = f"https://api.github.com/repos/{REPOSITORY}"
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = ROOT / "vrchat-assets" / "previews"
+OUTPUT = ROOT / "previews"
 PUBLIC_PATH = "/vrchat-assets/previews/"
 MAX_SOURCE_BYTES = 20 * 1024 * 1024
 
