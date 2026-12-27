@@ -1309,10 +1309,11 @@ test('the old /apps/ and /vrchat-assets/ addresses forward to the pages of their
   }
 });
 
-test('the app catalogue is in the sitemap, and the pages of the single apps are not', async () => {
+test('the app catalogue is in the sitemap, and the pages of the single apps have moved out', async () => {
   const sitemap = fs.readFileSync(path.join(rootPath, 'sitemap.xml'), 'utf8');
   expect(sitemap).toContain('<loc>https://superzero1288.github.io/ZeroIchiba-Appshelf/</loc>');
   expect(sitemap).not.toMatch(/f-launcher|droidhub/);
+  for (const folder of ['f-launcher', 'droidhub']) expect(fs.existsSync(path.join(rootPath, folder))).toBe(false);
 });
 
 for (const width of [320, 1440]) {

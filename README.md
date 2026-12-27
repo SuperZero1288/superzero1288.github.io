@@ -14,7 +14,6 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
 | `/blog/記事ID.html` | noteから同期した記事 |
 | `/Zeroichiba-Workshop/` | VRChat向けアセットの配布ライブラリ（別のリポジトリ。前の `/vrchat-assets/` からは転送します） |
 | `/ZeroIchiba-Appshelf/` | アプリカタログ（右のメニューの「アプリカタログ」。別のリポジトリ。前の `/apps/` からは転送します）。アプリの配布ページは、アプリごとのリポジトリの Pages に置きます |
-| `/f-launcher/`・`/droidhub/` | 前のアプリのページ。アプリのリポジトリへ移すので、消す予定です（どこからもリンクしていません） |
 | `/404.html` | 見つからないページ（隠し要素あり） |
 | `/legacy/` | 前のデザインのサイト一式（隠し要素。404ページから入れます） |
 | `/os/aether/`, `/os/vastique/` | ターミナルの `bootmgr` から起動する隠しOS |
@@ -113,7 +112,6 @@ GitHub Pagesで公開しているポートフォリオです。いちばん上�
 | `content/` | 書きかえるだけでサイトの文章が変わるテキスト |
 | `scripts/` | noteの同期（`sync-note.mjs`）や画像づくりなどのスクリプト |
 | `os/` | 隠しOS（`aether/`・`vastique/`）と、その起動スクリプト |
-| `f-launcher/`・`droidhub/` | 前のアプリのページ（消す予定） |
 | `blog/`・`legacy/`・`C51015D/` | note記事・前のデザイン・別のサイト |
 | `next/`・`apps/`・`vrchat-assets/` | 古いアドレスの転送 |
 | `tests/` | 自動テスト（Playwright） |
@@ -197,7 +195,7 @@ python3 scripts/build-hero-images.py 元画像のフォルダ
 | `/Zeroichiba-Workshop/` | [Zeroichiba-Workshop](https://github.com/SuperZero1288/Zeroichiba-Workshop) | VRChat向けアセットの配布ファイルと、その配布ページ（`docs/`） |
 
 - どちらも、このリポジトリの `/site/`（共通デザイン）とアイコンを読み込みます。`site/theme.js`・`common.js`・`search.js`・`base.css`・`pages.css`・`shapes.css`・`gadget-pages.css` を変えたときは、2つのページの表示も確かめ、`?v=` の番号をそろえてください。
-- 前のアプリのページ（`f-launcher/`・`droidhub/`）は、`/ZeroIchiba-Appshelf/` の CSS と JS を読み込んでいます。
+- 前にここにあったアプリのページ（`/f-launcher/`・`/droidhub/`）は、アプリごとのリポジトリへ移すために消しました。同じ名前のリポジトリで Pages を公開すると、同じアドレスになります。
 - 前のデザインの配布ページ（`legacy/vrchat-assets/`）は、プレビュー画像を `/Zeroichiba-Workshop/previews/` から読み込みます。
 - `apps/`・`vrchat-assets/` には、前のアドレスからの転送だけを置いています（`?asset=…` などもそのまま引き継ぎます）。
 - 手元で一緒に見たいときは、それぞれのリポジトリの `docs/` で `npm run site` を実行します（このサイトの中に、そのページをつないだものができます）。
