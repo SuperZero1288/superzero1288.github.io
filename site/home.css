@@ -213,7 +213,8 @@ html{scroll-snap-type:y mandatory}
 .wing-tab span{font-size:.72rem}
 .profile-card{display:flex;text-align:center}
 .profile-card .chips{justify-content:center}
-.slot{min-height:112px}
+.slot{min-height:136px;padding-inline:6px}
+.slot-live strong{min-height:2.7em}
 .slot-icon{width:48px;height:48px}
 .spec-grid{grid-template-columns:1fr}
 }

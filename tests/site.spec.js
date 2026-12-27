@@ -1207,16 +1207,20 @@ test('on PC the same elements still react to hover', async ({page}) => {
   await expect.poll(() => page.locator('#photoFrame').evaluate((element) => getComputedStyle(element).scale)).toBe('1.03');
 });
 
-/* ===== coming next: できた場所（VRChatアセット・note記事一覧・配布アプリ）と、まだの場所 ===== */
+/* ===== coming next: できた場所（VRChatアセット・note記事一覧・アプリカタログ）と、まだの場所 ===== */
 test('coming next lists the VRChat assets, the note article list and the app list before the COMING SOON slots', async ({page}) => {
   await mockNetwork(page);
   await ready(page, '/v/');
   const live = page.locator('.next-card .slot-live');
   await expect(live).toHaveCount(3);
-  await expect(live.locator('strong')).toHaveText(['VRChatアセット', 'note記事一覧', '配布アプリ']);
+  await expect(live.locator('strong')).toHaveText(['VRChatアセット', 'note記事一覧', 'アプリカタログ']);
   await expect(live.locator('.slot-num')).toHaveText(['01', '02', '03']);
   expect(await live.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/Zeroichiba-Workshop/', '/blog/', '/ZeroIchiba-Appshelf/']);
   await expect(page.locator('.next-card .slot-soon .slot-num')).toHaveText(['04', '05', '06']);
+  // いちばん狭い画面でも、名前が枠で切れず、番号がアイコンに隠れない
+  await page.setViewportSize({width: 320, height: 800});
+  expect(await live.evaluateAll((links) => links.filter((link) => link.scrollWidth > link.clientWidth).map((link) => link.textContent))).toEqual([]);
+  expect(await live.evaluateAll((links) => links.every((link) => link.querySelector('.slot-num').getBoundingClientRect().bottom <= link.querySelector('.slot-icon').getBoundingClientRect().top + 6))).toBe(true);
 });
 
 /* ===== COMING SOON は404へ ===== */
@@ -1280,13 +1284,13 @@ for (const width of [320, 1440]) {
   });
 }
 
-/* ===== 右のメニュー: note記事（記事一覧）と配布アプリ ===== */
-test('the right menu offers the article list and the (upcoming) app list', async ({page}) => {
+/* ===== 右のメニュー: note記事（記事一覧）とアプリカタログ ===== */
+test('the right menu offers the article list and the app catalogue', async ({page}) => {
   await mockNetwork(page);
   await ready(page, '/v/');
   await page.locator('#rightTab').click();
   const nav = page.locator('#rightSheet .sheet-nav a');
-  await expect(nav.locator('strong')).toHaveText(['リンク集', 'VRChat向けアセット', 'note記事', '配布アプリ']);
+  await expect(nav.locator('strong')).toHaveText(['リンク集', 'VRChat向けアセット', 'note記事', 'アプリカタログ']);
   await expect(page.locator('#rightSheet a', {hasText: '最新の記事'})).toHaveCount(0);
   await expect(nav.nth(2)).toHaveAttribute('href', '/blog/');
   await expect(nav.nth(3)).toHaveAttribute('href', '/ZeroIchiba-Appshelf/');
@@ -1297,7 +1301,7 @@ test('the old /apps/ and /vrchat-assets/ addresses forward to the pages of their
   await mockNetwork(page);
   for (const [from, to] of [
     ['/apps/', '/ZeroIchiba-Appshelf/'],
-    ['/apps/f-launcher/', '/f-launcher/'],
+    ['/apps/f-launcher/', '/ZeroIchiba-Appshelf/#f-launcher'],
     ['/vrchat-assets/?asset=Avatar.cat%2FAura.cat%2FIllusionary.ast', '/Zeroichiba-Workshop/?asset=Avatar.cat%2FAura.cat%2FIllusionary.ast'],
   ]) {
     await page.goto(from);
@@ -1305,12 +1309,10 @@ test('the old /apps/ and /vrchat-assets/ addresses forward to the pages of their
   }
 });
 
-test('the app pages are in the sitemap', async () => {
+test('the app catalogue is in the sitemap, and the pages of the single apps are not', async () => {
   const sitemap = fs.readFileSync(path.join(rootPath, 'sitemap.xml'), 'utf8');
   expect(sitemap).toContain('<loc>https://superzero1288.github.io/ZeroIchiba-Appshelf/</loc>');
-  expect(sitemap).toContain('<loc>https://superzero1288.github.io/f-launcher/</loc>');
-  expect(sitemap).toContain('<loc>https://superzero1288.github.io/droidhub/</loc>');
-  expect(sitemap).not.toContain('/apps/f-launcher/');
+  expect(sitemap).not.toMatch(/f-launcher|droidhub/);
 });
 
 for (const width of [320, 1440]) {
