@@ -10,17 +10,10 @@
   ],
   "githubRepositories": [
     {
-      "name": "ZeroIchiba-Appshelf",
-      "html_url": "https://github.com/SuperZero1288/ZeroIchiba-Appshelf",
-      "description": null,
-      "pushed_at": "2026-12-27T14:40:52Z",
-      "language": null
-    },
-    {
-      "name": "F-Launcher",
-      "html_url": "https://github.com/SuperZero1288/F-Launcher",
-      "description": null,
-      "pushed_at": "2026-12-27T14:27:09Z",
+      "name": "F-Launcher-Wallpapers",
+      "html_url": "https://github.com/SuperZero1288/F-Launcher-Wallpapers",
+      "description": "F Launcher 純正壁紙 | Official wallpapers for F Launcher",
+      "pushed_at": "2026-12-28T12:31:58Z",
       "language": null
     },
     {
@@ -28,6 +21,13 @@
       "html_url": "https://github.com/SuperZero1288/Soniva",
       "description": null,
       "pushed_at": "2026-12-27T13:42:47Z",
+      "language": "Kotlin"
+    },
+    {
+      "name": "DroidHub",
+      "html_url": "https://github.com/SuperZero1288/DroidHub",
+      "description": null,
+      "pushed_at": "2026-12-27T09:48:29Z",
       "language": "Kotlin"
     }
   ]
