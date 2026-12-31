@@ -13,8 +13,15 @@
       "name": "Soniva-Desktop",
       "html_url": "https://github.com/SuperZero1288/Soniva-Desktop",
       "description": "Soniva Desktop (Windows / macOS / Linux) official distribution & download site",
-      "pushed_at": "2026-12-30T18:14:01Z",
-      "language": null
+      "pushed_at": "2026-12-31T12:33:33Z",
+      "language": "Shell"
+    },
+    {
+      "name": "F-Launcher",
+      "html_url": "https://github.com/SuperZero1288/F-Launcher",
+      "description": null,
+      "pushed_at": "2026-12-31T09:38:23Z",
+      "language": "JavaScript"
     },
     {
       "name": "F-Launcher-Wallpapers",
@@ -22,13 +29,6 @@
       "description": "F Launcher 純正壁紙 | Official wallpapers for F Launcher",
       "pushed_at": "2026-12-28T12:31:58Z",
       "language": null
-    },
-    {
-      "name": "Soniva",
-      "html_url": "https://github.com/SuperZero1288/Soniva",
-      "description": null,
-      "pushed_at": "2026-12-30T18:02:00Z",
-      "language": "Kotlin"
     }
   ]
 }
