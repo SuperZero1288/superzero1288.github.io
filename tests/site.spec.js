@@ -1309,6 +1309,22 @@ test('the old /apps/ and /vrchat-assets/ addresses forward to the pages of their
   }
 });
 
+test('on Vercel, every link to a page of another repository is redirected to GitHub Pages', async () => {
+  // Vercel にはこのリポジトリのファイルしかないので、ほかのリポジトリのページは vercel.json で GitHub Pages へ転送する
+  const {redirects} = JSON.parse(fs.readFileSync(path.join(rootPath, 'vercel.json'), 'utf8'));
+  expect(redirects.map(({source}) => source.replace(/\(.*?\)/, ''))).toEqual(['/:repo', '/:repo/:path(.*)']);
+  expect(redirects.map(({destination}) => destination)).toEqual(['https://superzero1288.github.io/:repo/', 'https://superzero1288.github.io/:repo/:path']);
+  const [repos, same] = redirects.map(({source}) => source.match(/^\/:repo\((.*?)\)/)[1].split('|'));
+  expect(same).toEqual(repos);
+  // 転送する名前のフォルダーがここにあると、Vercel ではそのページが見えなくなる
+  for (const repo of repos) expect(fs.existsSync(path.join(rootPath, repo)), repo).toBe(false);
+  const files = ['index.html', 'v/index.html', 'g/index.html', 'links.html', '404.html', 'apps/index.html', 'apps/f-launcher/index.html', 'vrchat-assets/index.html', 'site/desktop.js', 'site/zero-filesystem.js'];
+  const folders = files.flatMap((file) => [...fs.readFileSync(path.join(rootPath, file), 'utf8').matchAll(/(?:href="|replace\('|url: ?')\/([\w-]+)\//g)].map((match) => match[1]));
+  const elsewhere = [...new Set(folders)].filter((folder) => !fs.existsSync(path.join(rootPath, folder)) && folder !== 'coming-soon');
+  expect(elsewhere.sort()).toEqual(['ZeroIchiba-Appshelf', 'Zeroichiba-Workshop']);
+  for (const folder of elsewhere) expect(repos, folder).toContain(folder);
+});
+
 test('the app catalogue is in the sitemap, and the pages of the single apps have moved out', async () => {
   const sitemap = fs.readFileSync(path.join(rootPath, 'sitemap.xml'), 'utf8');
   expect(sitemap).toContain('<loc>https://superzero1288.github.io/ZeroIchiba-Appshelf/</loc>');

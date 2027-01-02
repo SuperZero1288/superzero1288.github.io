@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:repo(Zeroichiba-Workshop|ZeroIchiba-Appshelf|F-Launcher|DroidHub|Soniva)",
+      "destination": "https://superzero1288.github.io/:repo/",
+      "permanent": false
+    },
+    {
+      "source": "/:repo(Zeroichiba-Workshop|ZeroIchiba-Appshelf|F-Launcher|DroidHub|Soniva)/:path(.*)",
+      "destination": "https://superzero1288.github.io/:repo/:path",
+      "permanent": false
+    }
+  ]
+}

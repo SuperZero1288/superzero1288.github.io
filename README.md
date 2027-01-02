@@ -198,6 +198,7 @@ python3 scripts/build-hero-images.py 元画像のフォルダ
 - 前にここにあったアプリのページ（`/f-launcher/`・`/droidhub/`）は、アプリごとのリポジトリへ移すために消しました。同じ名前のリポジトリで Pages を公開すると、同じアドレスになります。
 - 前のデザインの配布ページ（`legacy/vrchat-assets/`）は、プレビュー画像を `/Zeroichiba-Workshop/previews/` から読み込みます。
 - `apps/`・`vrchat-assets/` には、前のアドレスからの転送だけを置いています（`?asset=…` などもそのまま引き継ぎます）。
+- Vercel（`zerrrrro.vercel.app`）にはこのリポジトリのファイルしかないので、ほかのリポジトリのページは `vercel.json` で GitHub Pages へ転送します（F Launcher・DroidHub・Soniva も）。リンクを足すときは、リポジトリの名前を `vercel.json` の2か所に足します。GitHub Pages では、このファイルは使われません。
 - 手元で一緒に見たいときは、それぞれのリポジトリの `docs/` で `npm run site` を実行します（このサイトの中に、そのページをつないだものができます）。
 
 ## ローカル確認と自動テスト
